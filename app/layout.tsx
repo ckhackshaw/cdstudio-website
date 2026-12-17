@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -44,6 +45,7 @@ export default function RootLayout({
         className={`${inter.variable} ${adieu.variable} ${brasley.variable} antialiased`}
       >
         {children}
+        <Analytics />
       </body>
     </html>
   );
