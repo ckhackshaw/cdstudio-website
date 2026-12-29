@@ -12,6 +12,8 @@ export interface Project {
   alt?: string;
   website?: string;
   caseStudy?: string;
+  /** The project's own colours, for full-colour rooms and panels. */
+  colors?: { paper: string; ink: string };
 }
 
 // PLACEHOLDER COPY: the summaries are stand-ins until the final wording is
@@ -27,6 +29,7 @@ export const projects: Project[] = [
     image: "/ofc.png",
     alt: "Original Flava founders Craig and Shaun McAnuff smiling in branded aprons",
     caseStudy: "/case-studies/original-flava",
+    colors: { paper: "#f5b52e", ink: "#1c1000" },
   },
   {
     slug: "uncle-johns-bakery",
@@ -37,6 +40,7 @@ export const projects: Project[] = [
       "Uncle John’s is a family bakery that is proud of its roots. We design the social posts that share its story and its bread with the people who love it.",
     image: "/ujb.png",
     alt: "Uncle John's Bakery social posts shown on three phones",
+    colors: { paper: "#17420b", ink: "#fff6dc" },
   },
   {
     slug: "the-gym-kitchen",

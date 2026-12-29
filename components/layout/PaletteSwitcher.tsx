@@ -31,7 +31,7 @@ const PaletteSwitcher = () => {
     <div
       role="group"
       aria-label="Colour palette (preview only)"
-      className="fixed bottom-4 left-4 z-50 flex gap-1 rounded-full border border-foreground/20 bg-background/80 p-1.5 backdrop-blur"
+      className="fixed top-1/2 right-1.5 z-50 flex -translate-y-1/2 flex-col gap-1 rounded-full border border-foreground/20 bg-background/80 p-1.5 backdrop-blur"
     >
       {palettes.map(({ id, label, accent, glow }) => (
         <button
