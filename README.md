@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CD Studio website
 
-## Getting Started
+The CD Studio website, built with Next.js (App Router) and Tailwind CSS. Every
+page is static. It is deployed on Vercel.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Before committing, run `pnpm lint` and `pnpm build`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Change the content
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| What                                     | Where                                                      |
+| ---------------------------------------- | ---------------------------------------------------------- |
+| Projects, featured projects              | `lib/projects.ts`                                          |
+| Services                                 | `lib/services.ts`                                          |
+| About page, client logos                 | `lib/about.ts`                                             |
+| Case studies                             | `lib/caseStudies.ts` and `components/case-studies`         |
+| Form questions and choices               | `lib/projectForm.ts`                                       |
+| Colours and type styles                  | `app/globals.css`                                          |
+| Social preview image                     | `app/opengraph-image.png`                                  |
 
-## Learn More
+Search the code for `PLACEHOLDER` to find copy and images that still need the
+real thing.
 
-To learn more about Next.js, take a look at the following resources:
+## The contact form
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The form posts to a Cloudflare Worker, which sends the email with Resend. See
+[workers/contact/README.md](workers/contact/README.md). Without
+`NEXT_PUBLIC_CONTACT_ENDPOINT` the form cannot send.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## The palette switcher
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+It appears on previews and in development, never on the live site. Once a
+palette is chosen, delete `components/layout/PaletteSwitcher.tsx`, its use in
+`app/layout.tsx`, `NEXT_PUBLIC_SHOW_PALETTES` in `next.config.ts`, and the
+unused palettes in `app/globals.css`.
