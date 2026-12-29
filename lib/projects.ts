@@ -10,11 +10,27 @@ export interface Project {
   /** Missing until a real photo is supplied; a labelled blank is shown. */
   image?: string;
   alt?: string;
+  /** Shows a "Visit the website" link in the project window. */
   website?: string;
   caseStudy?: string;
   /** The project's own colours, for full-colour rooms and panels. */
   colors?: { paper: string; ink: string };
 }
+
+/** PLACEHOLDER CHOICE: Craig still has to agree which projects lead. */
+export const featured = [
+  {
+    slug: "original-flava",
+    line: "A recipe app and website that put Caribbean cooking in your pocket.",
+    /** Keeps faces in view in the wide crop. */
+    focus: "object-top",
+  },
+  {
+    slug: "uncle-johns-bakery",
+    line: "Social posts for a family bakery that is proud of its roots.",
+    focus: "object-center",
+  },
+];
 
 // PLACEHOLDER COPY: the summaries are stand-ins until the final wording is
 // agreed. The images are 391 x 330 with rounded corners baked in, so they are
