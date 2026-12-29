@@ -5,6 +5,7 @@ import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import MotionPreferences from "@/components/layout/MotionPreferences";
 import PaletteSwitcher from "@/components/layout/PaletteSwitcher";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const monaSans = Mona_Sans({
@@ -21,12 +22,16 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "CD Studio | Branding and digital agency",
     template: "%s | CD Studio",
   },
   description:
     "We help businesses connect with their customers through branding, websites, apps and social media.",
+  // Titles and descriptions follow each page. The image is in this folder.
+  openGraph: { siteName: "CD Studio", locale: "en_GB", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
