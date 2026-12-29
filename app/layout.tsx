@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Fraunces, Inter, Mona_Sans } from "next/font/google";
-import localFont from "next/font/local";
+import { Fraunces, Mona_Sans } from "next/font/google";
+import Footer from "@/components/layout/Footer";
+import Header from "@/components/layout/Header";
+import MotionPreferences from "@/components/layout/MotionPreferences";
+import PaletteSwitcher from "@/components/layout/PaletteSwitcher";
 import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
 
 const monaSans = Mona_Sans({
   variable: "--font-mona-sans",
@@ -22,29 +20,18 @@ const fraunces = Fraunces({
   axes: ["opsz"],
 });
 
-const adieu = localFont({
-  src: "../public/fonts/Adieu-Regular.ttf",
-  variable: "--font-adieu",
-  display: "swap",
-});
-
-const brasley = localFont({
-  src: [
-    {
-      path: "../public/fonts/Brasley-Regular.otf",
-      weight: "400",
-    },
-    {
-      path: "../public/fonts/Brasley-SemiBold.otf",
-      weight: "600",
-    },
-  ],
-  variable: "--font-brasley",
-});
-
 export const metadata: Metadata = {
-  title: "CD Studio Design - Digital. Branding. Agency.",
-  description: "Digital. Branding. Agency.",
+  title: {
+    default: "CD Studio | Branding and digital agency",
+    template: "%s | CD Studio",
+  },
+  description:
+    "We help businesses connect with their customers through branding, websites, apps and social media.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#07090f",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -53,11 +40,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    // The palette switcher sets data-palette on <html> in the browser.
+    <html lang="en" suppressHydrationWarning>
       <body
-        className={`${monaSans.variable} ${fraunces.variable} ${inter.variable} ${adieu.variable} ${brasley.variable} antialiased`}
+        className={`${monaSans.variable} ${fraunces.variable} antialiased`}
       >
-        {children}
+        <MotionPreferences>
+          <Header />
+          <main>{children}</main>
+          <Footer />
+        </MotionPreferences>
+        {process.env.NEXT_PUBLIC_SHOW_PALETTES && <PaletteSwitcher />}
         <Analytics />
       </body>
     </html>
