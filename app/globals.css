@@ -12,6 +12,7 @@
   --accent: #8fb0ff;
   --glow: #2450e8;
   --band: #2450e8;
+  --error: #ff9b8f;
 }
 
 [data-palette="coral"] {
@@ -44,6 +45,7 @@
   --color-accent: var(--accent);
   --color-glow: var(--glow);
   --color-band: var(--band);
+  --color-error: var(--error);
   /* A slightly raised surface, such as the project window */
   --color-surface: color-mix(in srgb, var(--foreground) 8%, var(--background));
 }
