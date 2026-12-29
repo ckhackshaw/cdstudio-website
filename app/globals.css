@@ -44,6 +44,8 @@
   --color-accent: var(--accent);
   --color-glow: var(--glow);
   --color-band: var(--band);
+  /* A slightly raised surface, such as the project window */
+  --color-surface: color-mix(in srgb, var(--foreground) 8%, var(--background));
 }
 
 body {
