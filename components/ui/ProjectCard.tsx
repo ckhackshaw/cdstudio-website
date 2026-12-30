@@ -23,7 +23,7 @@ const ProjectCard: FC<ProjectCardProps> = ({
     className="group focus-ring block rounded-xl md:rounded-2xl"
   >
     <div
-      data-card-image
+      data-project={project.slug}
       className="relative aspect-516/435 overflow-hidden rounded-xl md:rounded-2xl"
     >
       <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none">
