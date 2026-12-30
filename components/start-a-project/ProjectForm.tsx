@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@vercel/analytics";
 import { AnimatePresence, motion } from "motion/react";
 import { FormEvent, useRef, useState, useSyncExternalStore } from "react";
 import { buttonStyles } from "@/components/ui/Button";
@@ -115,6 +116,13 @@ const ProjectForm = () => {
       id: enquiryId.current,
       trap: trap.current?.value ?? "",
     });
+    // Only the services and budget. Never anything personal.
+    if (sent) {
+      track("Project enquiry sent", {
+        services: answers.services.join(", "),
+        budget: answers.budget,
+      });
+    }
     setStatus(sent ? "sent" : "failed");
   };
 
