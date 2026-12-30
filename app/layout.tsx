@@ -1,12 +1,25 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Inter } from "next/font/google";
+import { Fraunces, Inter, Mona_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+});
+
+const monaSans = Mona_Sans({
+  variable: "--font-mona-sans",
+  subsets: ["latin"],
+  axes: ["wdth"],
+});
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  style: "italic",
+  axes: ["opsz"],
 });
 
 const adieu = localFont({
@@ -42,7 +55,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${inter.variable} ${adieu.variable} ${brasley.variable} antialiased`}
+        className={`${monaSans.variable} ${fraunces.variable} ${inter.variable} ${adieu.variable} ${brasley.variable} antialiased`}
       >
         {children}
         <Analytics />
