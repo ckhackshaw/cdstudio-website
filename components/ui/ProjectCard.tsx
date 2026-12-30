@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FC, MouseEvent } from "react";
+import { FC, MouseEvent, ReactNode } from "react";
 import { Project, projectHref } from "@/lib/projects";
 import ProjectImage from "./ProjectImage";
 
@@ -8,6 +8,10 @@ interface ProjectCardProps {
   sizes: string;
   /** Smaller title, for grids with three cards across. */
   compact?: boolean;
+  /** A wide image from tablet size up. */
+  large?: boolean;
+  /** Shown in place of the project's photo. */
+  media?: ReactNode;
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
@@ -15,6 +19,8 @@ const ProjectCard: FC<ProjectCardProps> = ({
   project,
   sizes,
   compact = false,
+  large = false,
+  media,
   onClick,
 }) => (
   <Link
@@ -24,10 +30,14 @@ const ProjectCard: FC<ProjectCardProps> = ({
   >
     <div
       data-project={project.slug}
-      className="relative aspect-516/435 overflow-hidden rounded-xl md:rounded-2xl"
+      className={`relative overflow-hidden rounded-xl ${
+        media ? "aspect-342/420" : "aspect-516/435"
+      } ${
+        large ? "md:aspect-1080/620" : "md:rounded-2xl"
+      }`}
     >
       <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none">
-        <ProjectImage project={project} sizes={sizes} />
+        {media ?? <ProjectImage project={project} sizes={sizes} />}
       </div>
     </div>
     <h3 className={`type-card mt-5 ${compact ? "md:text-[1.375rem]" : ""}`}>
