@@ -10,7 +10,10 @@ interface ScrollHeadlineProps {
 }
 
 /** A section heading that lights up as it scrolls into view. */
-const ScrollHeadline: FC<ScrollHeadlineProps> = ({ text, className }) => {
+const ScrollHeadline: FC<ScrollHeadlineProps> = ({
+  text,
+  className = "",
+}) => {
   const box = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: box,
@@ -20,7 +23,12 @@ const ScrollHeadline: FC<ScrollHeadlineProps> = ({ text, className }) => {
 
   return (
     <div ref={box}>
-      <LitHeadline as="h2" text={text} wipe={wipe} className={className} />
+      <LitHeadline
+        as="h2"
+        text={text}
+        wipe={wipe}
+        className={`max-md:text-balance ${className}`}
+      />
     </div>
   );
 };
