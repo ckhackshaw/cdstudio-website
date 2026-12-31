@@ -199,15 +199,21 @@ const screens: Record<AppScreen, { label: string; content: ReactNode }> = {
 
 interface PhoneMockupProps {
   screen: AppScreen;
+  /** Every screen it can show, in order, to slide across between them. */
+  screens?: AppScreen[];
   className?: string;
 }
 
 /**
  * PLACEHOLDER: the dummy Original Flava app from the Figma file, until real
- * screenshots arrive. Drawn as an SVG so it is sharp at every size. Several
- * phones can be stacked to fade between screens.
+ * screenshots arrive. Drawn as an SVG so it is sharp at every size. The
+ * phone itself stays still while its screens slide.
  */
-const PhoneMockup: FC<PhoneMockupProps> = ({ screen, className = "" }) => (
+const PhoneMockup: FC<PhoneMockupProps> = ({
+  screen,
+  screens: row = [screen],
+  className = "",
+}) => (
   <svg
     viewBox="0 0 344 716"
     role="img"
@@ -217,12 +223,22 @@ const PhoneMockup: FC<PhoneMockupProps> = ({ screen, className = "" }) => (
   >
     <rect width={344} height={716} rx={60} fill="#000" />
     <svg x={12} y={12} width={320} height={692}>
-      <clipPath id={`phone-screen-${screen}`}>
+      <clipPath id={`phone-screen-${row.join("-")}`}>
         <rect width={320} height={692} rx={48} />
       </clipPath>
-      <g clipPath={`url(#phone-screen-${screen})`}>
+      <g clipPath={`url(#phone-screen-${row.join("-")})`}>
         <rect width={320} height={692} fill="#fff" />
-        {screens[screen].content}
+        {row.map((name, index) => (
+          <g
+            key={name}
+            style={{
+              transform: `translateX(${(index - row.indexOf(screen)) * 320}px)`,
+            }}
+            className="transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.1,1)] motion-reduce:transition-none"
+          >
+            {screens[name].content}
+          </g>
+        ))}
       </g>
     </svg>
     <rect x={124} y={24} width={96} height={28} rx={14} fill="#000" />

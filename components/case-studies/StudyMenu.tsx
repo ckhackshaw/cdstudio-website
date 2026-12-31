@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, MotionValue } from "motion/react";
 import { FC, useState } from "react";
 import { caseStudies, CaseStudy, sectionId } from "@/lib/caseStudies";
 import { getProject } from "@/lib/projects";
@@ -12,11 +13,13 @@ interface MenuProps {
 
 interface StudyListProps extends MenuProps {
   active: number;
+  /** Fills the line beside the links as the page scrolls. */
+  progress: MotionValue<number>;
   onChoose?: () => void;
 }
 
 /** Every case study by name, with the sections of the current one open. */
-const StudyList: FC<StudyListProps> = ({ study, active, onChoose }) => (
+const StudyList: FC<StudyListProps> = ({ study, active, progress, onChoose }) => (
   <ul className="grid gap-10">
     {caseStudies.map(({ slug, sections }) => {
       const current = slug === study.slug;
@@ -37,10 +40,10 @@ const StudyList: FC<StudyListProps> = ({ study, active, onChoose }) => (
                 aria-hidden
                 className="absolute inset-y-0 left-0 w-0.5 bg-foreground/20 max-lg:hidden"
               />
-              <span
+              <motion.span
                 aria-hidden
-                style={{ scale: `1 ${(active + 1) / sections.length}` }}
-                className="absolute inset-y-0 left-0 w-0.5 origin-top bg-(--study) transition-[scale] duration-500 max-lg:hidden"
+                style={{ scaleY: progress }}
+                className="absolute inset-y-0 left-0 w-0.5 origin-top bg-(--study) max-lg:hidden"
               />
               <ul className="grid gap-1">
                 {sections.map(({ id, name }, index) => (
@@ -77,14 +80,14 @@ export const SideMenu: FC<MenuProps> = ({ study }) => (
     aria-label="Case study sections"
     className="sticky top-16 self-start max-lg:hidden"
   >
-    <StudyList study={study} active={useStudySections(study)} />
+    <StudyList study={study} {...useStudySections(study)} />
   </nav>
 );
 
 /** A slim bar on small screens, which opens into the same list. */
 export const SectionBar: FC<MenuProps> = ({ study }) => {
   const [open, setOpen] = useState(false);
-  const active = useStudySections(study);
+  const { active, progress } = useStudySections(study);
   const listId = `${study.slug}-section-list`;
 
   return (
@@ -126,10 +129,10 @@ export const SectionBar: FC<MenuProps> = ({ study }) => {
         aria-hidden
         className="absolute inset-x-0 top-13.5 h-0.5 bg-foreground/20"
       />
-      <span
+      <motion.span
         aria-hidden
-        style={{ scale: `${(active + 1) / study.sections.length} 1` }}
-        className="absolute inset-x-0 top-13.5 h-0.5 origin-left bg-(--study) transition-[scale] duration-500"
+        style={{ scaleX: progress }}
+        className="absolute inset-x-0 top-13.5 h-0.5 origin-left bg-(--study)"
       />
       <div
         id={listId}
@@ -141,6 +144,7 @@ export const SectionBar: FC<MenuProps> = ({ study }) => {
         <StudyList
           study={study}
           active={active}
+          progress={progress}
           onChoose={() => setOpen(false)}
         />
       </div>

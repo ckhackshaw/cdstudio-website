@@ -1,3 +1,4 @@
+import CountUp from "@/components/ui/CountUp";
 import LineByLine, { LineGroup, Lines } from "@/components/ui/LineByLine";
 import PhoneMockup from "@/components/ui/PhoneMockup";
 import Reveal from "@/components/ui/Reveal";
@@ -6,6 +7,7 @@ import TextLink from "@/components/ui/TextLink";
 import { appFeatures, sectionId } from "@/lib/caseStudies";
 import { getProject } from "@/lib/projects";
 import AppStage from "./AppStage";
+import SlidingPhone from "./SlidingPhone";
 import StudyImage from "./StudyImage";
 import StudySection from "./StudySection";
 
@@ -26,11 +28,12 @@ const decisions = [
   },
 ];
 
-// Deliberately blank. Only add real, confirmed numbers.
+// PLACEHOLDER NUMBERS, made up to look like dummies. Never launch with these:
+// replace them with real, confirmed results or remove the list.
 const results = [
-  { name: "Downloads", value: "00K" },
-  { name: "App store rating", value: "0.0" },
-  { name: "Reviews", value: "000" },
+  { name: "Downloads", value: "12K" },
+  { name: "App store rating", value: "3.4" },
+  { name: "Reviews", value: "567" },
 ];
 
 const { slug, website } = getProject("original-flava");
@@ -124,18 +127,15 @@ const OriginalFlava = () => (
       title="The website"
       text="The website lets people discover a recipe on a big screen, then take it into the kitchen on their phone."
     >
-      <div className="relative pb-41 md:pb-[9.5%]">
-        <StudyImage
-          label="Website home page image"
-          className="h-64 md:aspect-900/580 md:h-auto md:w-[86%]"
-        />
-        <Reveal
-          delay={0.3}
-          className="absolute right-0 bottom-0 w-31.25 md:w-[23.8%]"
-        >
-          <PhoneMockup screen="recipe" className="w-full" />
-        </Reveal>
-      </div>
+      <SlidingPhone
+        image={
+          <StudyImage
+            label="Website home page image"
+            className="h-64 md:aspect-900/580 md:h-auto md:w-[86%]"
+          />
+        }
+        phone={<PhoneMockup screen="recipe" className="w-full" />}
+      />
       <div className="grid gap-6 md:grid-cols-2 md:gap-12">
         <StudyImage
           label="Recipe page image"
@@ -162,23 +162,28 @@ const OriginalFlava = () => (
       text="A short summary of what changed for Original Flava goes here."
     >
       <dl className="grid gap-6 md:grid-cols-3 md:gap-12">
-        {results.map(({ name, value }) => (
-          <div
+        {results.map(({ name, value }, index) => (
+          <Reveal
             key={name}
+            delay={index * 0.12}
             className="flex flex-row-reverse items-center justify-end gap-4 md:flex-col-reverse md:items-start md:gap-2"
           >
             <dt className="type-label">{name}</dt>
-            <dd className="type-statement max-md:w-30">{value}</dd>
-          </div>
+            <dd className="type-statement max-md:w-30">
+              <CountUp value={value} delay={index * 0.12} />
+            </dd>
+          </Reveal>
         ))}
       </dl>
-      <figure className="max-w-200 md:my-6">
-        <blockquote className="type-accent">
-          The client quote goes here. Two or three sentences in their own words,
-          about working together and what it did for them.
-        </blockquote>
-        <figcaption className="type-label mt-4">Name, role</figcaption>
-      </figure>
+      <Reveal>
+        <figure className="max-w-200 md:my-6">
+          <blockquote className="type-accent">
+            The client quote goes here. Two or three sentences in their own words,
+            about working together and what it did for them.
+          </blockquote>
+          <figcaption className="type-label mt-4">Name, role</figcaption>
+        </figure>
+      </Reveal>
       <StudyImage
         label="Closing image"
         className="h-64 md:aspect-1048/620 md:h-auto"
