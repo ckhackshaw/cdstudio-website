@@ -45,7 +45,8 @@ const Word: FC<{ children: string; className?: string }> = ({
 
 /**
  * Slides up line by line, then the screen holds still while its last words
- * fill with colour from the bottom.
+ * fill with colour from the bottom. It holds for a further 70svh while the
+ * Room after it opens over the top.
  */
 const About = () => {
   const calm = useCalmMotion();
@@ -58,7 +59,7 @@ const About = () => {
   });
   // Starts below zero so the soft edge is out of sight at first, and finishes
   // early so the full colour is seen before the page moves on.
-  const scrolled = useTransform(scrollYProgress, [0, 0.8], [EMPTY, 100]);
+  const scrolled = useTransform(scrollYProgress, [0, 80 / 170], [EMPTY, 100]);
   // Holds the colour back until the words it fills have landed.
   const limit = useMotionValue(EMPTY);
   const level = useTransform(() => Math.min(scrolled.get(), limit.get()));
@@ -99,7 +100,7 @@ const About = () => {
   }, [calm, limit]);
 
   return (
-    <section ref={section} className="h-[200svh] motion-reduce:h-auto">
+    <section ref={section} className="h-[270svh] motion-reduce:h-auto">
       <div className="sticky top-0 flex min-h-svh items-center overflow-hidden py-20 motion-reduce:static lg:items-start lg:pt-[14svh]">
         <GrowingGlow>
           <div className="glow absolute right-[-21.25rem] bottom-[-10rem] h-165 w-180 opacity-50 md:right-[-36.25rem] md:bottom-[-23.75rem] md:h-245 md:w-320" />
