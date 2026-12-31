@@ -3,6 +3,7 @@ import { FC, MouseEvent, ReactNode } from "react";
 import { Project, projectHref } from "@/lib/projects";
 import ProjectImage from "./ProjectImage";
 import Reveal from "./Reveal";
+import Uncover from "./Uncover";
 
 interface ProjectCardProps {
   project: Project;
@@ -15,7 +16,9 @@ interface ProjectCardProps {
   media?: ReactNode;
   /** Fades the title in from the left as it is scrolled to. */
   revealTitle?: boolean;
-  /** Seconds the title waits, so a row of cards arrives in order. */
+  /** Uncovers the image from its bottom edge up as it is scrolled to. */
+  uncover?: boolean;
+  /** Seconds the card waits, so a row of cards arrives in order. */
   titleDelay?: number;
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }
@@ -27,6 +30,7 @@ const ProjectCard: FC<ProjectCardProps> = ({
   large = false,
   media,
   revealTitle = false,
+  uncover = false,
   titleDelay = 0,
   onClick,
 }) => {
@@ -35,6 +39,7 @@ const ProjectCard: FC<ProjectCardProps> = ({
       {project.name}
     </h3>
   );
+  const image = media ?? <ProjectImage project={project} sizes={sizes} />;
   const work = <p className="type-accent-small mt-0.5">{project.work}</p>;
 
   return (
@@ -52,7 +57,13 @@ const ProjectCard: FC<ProjectCardProps> = ({
         }`}
       >
         <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none">
-          {media ?? <ProjectImage project={project} sizes={sizes} />}
+          {uncover ? (
+            <Uncover delay={titleDelay} className="size-full">
+              {image}
+            </Uncover>
+          ) : (
+            image
+          )}
         </div>
       </div>
       <div className="mt-5">

@@ -5,9 +5,21 @@ import { FC, ReactNode, useEffect, useRef } from "react";
 import { slideIn } from "@/lib/slideIn";
 import { useCalmMotion } from "@/lib/useCalmMotion";
 
-/** Seconds between one line starting and the next. */
-const LINE_GAP = 0.08;
 const EASE = [0.25, 0.1, 0.25, 1] as const;
+
+/** `gap` is the seconds between one line starting and the next. */
+const MOVES = {
+  left: {
+    gap: 0.08,
+    text: { from: "-15px 0", duration: 0.35 },
+    heading: { from: "-20px 0", duration: 0.4 },
+  },
+  below: {
+    gap: 0.1,
+    text: { from: "0 32px", duration: 0.8 },
+    heading: { from: "0 32px", duration: 0.8 },
+  },
+};
 
 /** Text inside a LineGroup. Hidden until its line slides in. */
 export const Lines: FC<{ children: string }> = ({ children }) =>
@@ -41,10 +53,11 @@ interface LineByLineProps {
   ready?: boolean;
   /** Seconds to wait before the first line. */
   delay?: number;
+  from?: keyof typeof MOVES;
 }
 
 /**
- * Slides the Lines in each LineGroup in from the left, one line at a time.
+ * Slides the Lines in each LineGroup into place, one line at a time.
  * Each group follows on from the last line of the group before.
  */
 const LineByLine: FC<LineByLineProps> = ({
@@ -52,6 +65,7 @@ const LineByLine: FC<LineByLineProps> = ({
   className,
   ready = true,
   delay = 0,
+  from = "left",
 }) => {
   const box = useRef<HTMLDivElement>(null);
   const calm = useCalmMotion();
@@ -61,6 +75,7 @@ const LineByLine: FC<LineByLineProps> = ({
     const groups = [...box.current.querySelectorAll("[data-line-group]")].map(
       (group) => [...group.querySelectorAll<HTMLElement>("[data-word]")],
     );
+    const { gap, text, heading } = MOVES[from];
     let start = 0;
     return inView(
       groups.map(([firstWord]) => firstWord),
@@ -76,12 +91,10 @@ const LineByLine: FC<LineByLineProps> = ({
           ?.forEach((word) => {
             if (word.offsetTop !== line) {
               line = word.offsetTop;
-              start += LINE_GAP;
+              start += gap;
             }
-            const isHeading = word.closest("h2, h3");
             slideIn(word, {
-              from: isHeading ? "-20px 0" : "-15px 0",
-              duration: isHeading ? 0.4 : 0.35,
+              ...(word.closest("h2, h3") ? heading : text),
               delay: start - now,
               ease: EASE,
             });
@@ -89,7 +102,7 @@ const LineByLine: FC<LineByLineProps> = ({
       },
       { margin: "0px 0px -8% 0px" },
     );
-  }, [calm, delay, ready]);
+  }, [calm, delay, from, ready]);
 
   return (
     <div ref={box} className={className}>
