@@ -10,14 +10,17 @@ import { featured, Project } from "@/lib/projects";
 import { slideIn } from "@/lib/slideIn";
 import { useCalmMotion } from "@/lib/useCalmMotion";
 
+interface OpeningProps {
+  project: Project;
+  /** Opens the page, so it takes the full width and is there from the start. */
+  first?: boolean;
+}
+
 /**
  * The full-colour panel that opens a case study. The panel rises first, then
  * the name, the type of work and the photo arrive in turn.
  */
-const Opening: FC<{ project: Project; first: boolean }> = ({
-  project,
-  first,
-}) => {
+const Opening: FC<OpeningProps> = ({ project, first = false }) => {
   const { paper, ink } = project.colors ?? {
     paper: "var(--band)",
     ink: "var(--foreground)",
@@ -54,7 +57,7 @@ const Opening: FC<{ project: Project; first: boolean }> = ({
   }, [calm, first]);
 
   return (
-    <div className={`px-6 pb-8 md:px-8 ${first ? "pt-19 lg:pt-27" : ""}`}>
+    <div className={first ? "px-6 pt-19 pb-8 md:px-8 lg:pt-27" : ""}>
       <div
         ref={panel}
         style={{ backgroundColor: paper, color: ink }}
@@ -79,7 +82,11 @@ const Opening: FC<{ project: Project; first: boolean }> = ({
           <ProjectImage
             project={project}
             priority={first}
-            sizes="(width >= 90rem) 1376px, 100vw"
+            sizes={
+              first
+                ? "(width >= 90rem) 1376px, 100vw"
+                : "(width >= 90rem) 1048px, 100vw"
+            }
             className={focus}
           />
         </Uncover>
