@@ -14,7 +14,12 @@ export interface Project {
   website?: string;
   caseStudy?: string;
   /** The project's own colours, for full-colour rooms and panels. */
-  colors?: { paper: string; ink: string };
+  colors?: {
+    paper: string;
+    ink: string;
+    /** For links and lines on the dark page, when paper is too dark to see. */
+    light?: string;
+  };
 }
 
 /** PLACEHOLDER CHOICE: Craig still has to agree which projects lead. */
@@ -56,7 +61,8 @@ export const projects: Project[] = [
       "Uncle John’s is a family bakery that is proud of its roots. We design the social posts that share its story and its bread with the people who love it.",
     image: "/ujb.png",
     alt: "Uncle John's Bakery social posts shown on three phones",
-    colors: { paper: "#17420b", ink: "#fff6dc" },
+    caseStudy: "/case-studies/uncle-johns-bakery",
+    colors: { paper: "#17420b", ink: "#fff6dc", light: "#8fc96b" },
   },
   {
     slug: "the-gym-kitchen",

@@ -1,14 +1,13 @@
-import CountUp from "@/components/ui/CountUp";
-import LineByLine, { LineGroup, Lines } from "@/components/ui/LineByLine";
 import PhoneMockup from "@/components/ui/PhoneMockup";
 import Reveal from "@/components/ui/Reveal";
-import ScrollHeadline from "@/components/ui/ScrollHeadline";
 import TextLink from "@/components/ui/TextLink";
 import { appFeatures, sectionId } from "@/lib/caseStudies";
 import { getProject } from "@/lib/projects";
 import AppStage from "./AppStage";
 import SlidingPhone from "./SlidingPhone";
 import StudyImage from "./StudyImage";
+import StudyOverview from "./StudyOverview";
+import StudyResults from "./StudyResults";
 import StudySection from "./StudySection";
 
 // PLACEHOLDER COPY AND IMAGES throughout, until the real content arrives.
@@ -40,36 +39,12 @@ const { slug, website } = getProject("original-flava");
 
 const OriginalFlava = () => (
   <>
-    <section
+    <StudyOverview
       id={sectionId(slug, "overview")}
-      className="scroll-mt-28 lg:scroll-mt-16"
-    >
-      <ScrollHeadline
-        text="Caribbean cooking, made easy to find and share."
-        className="type-statement max-w-220"
-      />
-      <Reveal>
-        <p className="type-body mt-4 max-w-150 md:mt-14">
-          Original Flava bring Caribbean food to home cooks everywhere. We
-          designed and built an app and a website that put their recipes in one
-          place.
-        </p>
-      </Reveal>
-      <LineByLine>
-        <dl className="mt-10 flex flex-col gap-6 md:mt-14 md:flex-row md:gap-24">
-          {facts.map(({ name, value }) => (
-            <LineGroup key={name}>
-              <dt className="type-label">
-                <Lines>{name}</Lines>
-              </dt>
-              <dd className="type-accent mt-2">
-                <Lines>{value}</Lines>
-              </dd>
-            </LineGroup>
-          ))}
-        </dl>
-      </LineByLine>
-    </section>
+      title="Caribbean cooking, made easy to find and share."
+      text="Original Flava bring Caribbean food to home cooks everywhere. We designed and built an app and a website that put their recipes in one place."
+      facts={facts}
+    />
 
     <StudySection
       id={sectionId(slug, "the-challenge")}
@@ -156,39 +131,11 @@ const OriginalFlava = () => (
       )}
     </StudySection>
 
-    <StudySection
+    <StudyResults
       id={sectionId(slug, "the-results")}
-      title="The results"
       text="A short summary of what changed for Original Flava goes here."
-    >
-      <dl className="grid gap-6 md:grid-cols-3 md:gap-12">
-        {results.map(({ name, value }, index) => (
-          <Reveal
-            key={name}
-            delay={index * 0.12}
-            className="flex flex-row-reverse items-center justify-end gap-4 md:flex-col-reverse md:items-start md:gap-2"
-          >
-            <dt className="type-label">{name}</dt>
-            <dd className="type-statement max-md:w-30">
-              <CountUp value={value} delay={index * 0.12} />
-            </dd>
-          </Reveal>
-        ))}
-      </dl>
-      <Reveal>
-        <figure className="max-w-200 md:my-6">
-          <blockquote className="type-accent">
-            The client quote goes here. Two or three sentences in their own words,
-            about working together and what it did for them.
-          </blockquote>
-          <figcaption className="type-label mt-4">Name, role</figcaption>
-        </figure>
-      </Reveal>
-      <StudyImage
-        label="Closing image"
-        className="h-64 md:aspect-1048/620 md:h-auto"
-      />
-    </StudySection>
+      results={results}
+    />
   </>
 );
 

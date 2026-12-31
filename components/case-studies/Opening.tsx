@@ -6,7 +6,7 @@ import ProjectImage from "@/components/ui/ProjectImage";
 import Reveal from "@/components/ui/Reveal";
 import RisingWords from "@/components/ui/RisingWords";
 import Uncover from "@/components/ui/Uncover";
-import type { Project } from "@/lib/projects";
+import { featured, Project } from "@/lib/projects";
 import { slideIn } from "@/lib/slideIn";
 import { useCalmMotion } from "@/lib/useCalmMotion";
 
@@ -23,6 +23,8 @@ const Opening: FC<{ project: Project; first: boolean }> = ({
     ink: "var(--foreground)",
   };
   const Title = first ? "h1" : "h2";
+  // Cropped the same way as the project's panel on Our Work.
+  const focus = featured.find(({ slug }) => slug === project.slug)?.focus;
 
   const panel = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -31,20 +33,25 @@ const Opening: FC<{ project: Project; first: boolean }> = ({
   useEffect(() => {
     if (calm || !panel.current) return;
     let timer: ReturnType<typeof setTimeout>;
-    const stop = inView(panel.current, (element) => {
-      slideIn(element, {
-        from: "0 90px",
-        duration: 1.2,
-        delay: 0.15,
-        ease: [0.2, 0.7, 0.2, 1],
-      });
-      timer = setTimeout(() => setOpen(true), 550);
-    });
+    const stop = inView(
+      panel.current,
+      (element) => {
+        slideIn(element, {
+          from: "0 90px",
+          duration: 1.2,
+          delay: 0.15,
+          ease: [0.2, 0.7, 0.2, 1],
+        });
+        timer = setTimeout(() => setOpen(true), 550);
+      },
+      // Further down the page, it waits until enough of it can be seen.
+      { amount: first ? "some" : 0.25 },
+    );
     return () => {
       stop();
       clearTimeout(timer);
     };
-  }, [calm]);
+  }, [calm, first]);
 
   return (
     <div className={`px-6 pb-8 md:px-8 ${first ? "pt-19 lg:pt-27" : ""}`}>
@@ -55,7 +62,9 @@ const Opening: FC<{ project: Project; first: boolean }> = ({
       >
         <div className="p-6 md:px-12 md:pt-12 md:pb-10">
           <Title className="type-project">
-            <RisingWords ready={open}>{project.name}</RisingWords>
+            <RisingWords ready={open}>
+              {project.shortName ?? project.name}
+            </RisingWords>
           </Title>
           <Reveal from="left" ready={open} delay={0.4}>
             <p className="type-accent mt-3 md:mt-4">{project.work}</p>
@@ -71,7 +80,7 @@ const Opening: FC<{ project: Project; first: boolean }> = ({
             project={project}
             priority={first}
             sizes="(width >= 90rem) 1376px, 100vw"
-            className="object-top"
+            className={focus}
           />
         </Uncover>
       </div>

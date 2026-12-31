@@ -5,9 +5,11 @@ import { getProject } from "@/lib/projects";
 import Opening from "./Opening";
 import OriginalFlava from "./OriginalFlava";
 import { SectionBar, SideMenu } from "./StudyMenu";
+import UncleJohns from "./UncleJohns";
 
 const content: Record<string, ComponentType> = {
   "original-flava": OriginalFlava,
+  "uncle-johns-bakery": UncleJohns,
 };
 
 /** Puts the chosen study first, then the rest in their usual order. */
@@ -32,7 +34,10 @@ const CaseStudies: FC<{ start?: string }> = ({ start }) => (
           // The project's colour marks the current section and links.
           style={
             {
-              "--study": project.colors?.paper ?? "var(--accent)",
+              "--study":
+                project.colors?.light ??
+                project.colors?.paper ??
+                "var(--accent)",
             } as CSSProperties
           }
         >
@@ -40,7 +45,7 @@ const CaseStudies: FC<{ start?: string }> = ({ start }) => (
           <SectionBar study={study} />
           <div className="mx-auto grid max-w-360 px-6 pt-18 pb-28 md:px-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-22 lg:py-40">
             <SideMenu study={study} />
-            <div className="grid min-w-0 gap-28 lg:gap-50">
+            <div className="grid min-w-0 grid-cols-1 gap-28 lg:gap-50">
               <Content />
             </div>
           </div>
