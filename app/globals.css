@@ -213,6 +213,67 @@ body {
   }
 }
 
+/*
+ * Lifts and drifts like something floating in calm water while the .group
+ * around it is hovered, or centred on a touch screen. --afloat is how far
+ * afloat it is, from 0 to 1. Fading that, and only pausing the drift, lets it
+ * settle back from wherever it is instead of snapping. The bob and the sway
+ * take different times, so the pattern never visibly repeats.
+ */
+@property --afloat {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.buoy {
+  --afloat: 0;
+  animation:
+    bob 2.8s ease-in-out infinite alternate paused,
+    sway 3.7s ease-in-out infinite alternate paused;
+  transition: --afloat 1.4s ease-in-out;
+}
+
+@media (hover: hover) {
+  .group:hover .buoy {
+    --afloat: 1;
+    animation-play-state: running;
+  }
+}
+
+@media (hover: none) {
+  .group[data-centred="true"] .buoy {
+    --afloat: 1;
+    animation-play-state: running;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buoy {
+    animation: none;
+  }
+}
+
+@keyframes bob {
+  from {
+    translate: 0 calc(var(--afloat) * -7px);
+  }
+  to {
+    translate: 0 calc(var(--afloat) * -13px);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(calc(var(--afloat) * -2px))
+      rotate(calc(var(--afloat) * -1.2deg));
+  }
+  to {
+    transform: translateX(calc(var(--afloat) * 2px))
+      rotate(calc(var(--afloat) * 1.2deg));
+  }
+}
+
 /* The phone menu fades in and out */
 .menu {
   opacity: 0;

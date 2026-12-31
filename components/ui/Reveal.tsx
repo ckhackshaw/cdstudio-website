@@ -1,36 +1,57 @@
 "use client";
 
-import { motion } from "motion/react";
-import { FC, ReactNode } from "react";
+import { inView } from "motion/react";
+import { FC, ReactNode, useEffect, useRef } from "react";
+import { slideIn } from "@/lib/slideIn";
+import { useCalmMotion } from "@/lib/useCalmMotion";
 
-const HIDDEN = {
-  below: { opacity: 0, y: 48 },
-  left: { opacity: 0, x: -60 },
-};
+const STARTS = { below: "0 48px", left: "-60px 0" };
 
 interface RevealProps {
   children: ReactNode;
+  /** In seconds. */
   delay?: number;
-  from?: keyof typeof HIDDEN;
+  from?: keyof typeof STARTS;
+  /** Set to false to hold it back, such as until a heading is lit. */
+  ready?: boolean;
   className?: string;
 }
 
-/** Fades and lifts its content into place the first time it is seen. */
+/** Fades and slides its content into place the first time it is seen. */
 const Reveal: FC<RevealProps> = ({
   children,
   delay = 0,
   from = "below",
-  className,
-}) => (
-  <motion.div
-    initial={HIDDEN[from]}
-    whileInView={{ opacity: 1, x: 0, y: 0 }}
-    viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-    transition={{ duration: 0.9, delay, ease: [0.2, 0.7, 0.2, 1] }}
-    className={className}
-  >
-    {children}
-  </motion.div>
-);
+  ready = true,
+  className = "",
+}) => {
+  const box = useRef<HTMLDivElement>(null);
+  const calm = useCalmMotion();
+
+  useEffect(() => {
+    if (calm || !ready || !box.current) return;
+    return inView(
+      box.current,
+      (item) => {
+        slideIn(item, {
+          from: STARTS[from],
+          duration: 0.9,
+          delay,
+          ease: [0.2, 0.7, 0.2, 1],
+        });
+      },
+      { margin: "0px 0px -12% 0px" },
+    );
+  }, [calm, delay, from, ready]);
+
+  return (
+    <div
+      ref={box}
+      className={`opacity-0 motion-reduce:opacity-100 ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
 
 export default Reveal;

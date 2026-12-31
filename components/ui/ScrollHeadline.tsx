@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "motion/react";
+import { useScroll, useTransform } from "motion/react";
 import { FC, ReactNode, useRef, useState } from "react";
 import LitHeadline from "./LitHeadline";
+import Reveal from "./Reveal";
 
 interface ScrollHeadlineProps {
   text: string;
@@ -38,13 +39,9 @@ const ScrollHeadline: FC<ScrollHeadlineProps> = ({
         />
       </div>
       {children && (
-        <motion.div
-          initial={{ opacity: 0, x: -60 }}
-          animate={lit ? { opacity: 1, x: 0 } : undefined}
-          transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }}
-        >
+        <Reveal from="left" ready={lit}>
           {children}
-        </motion.div>
+        </Reveal>
       )}
     </>
   );

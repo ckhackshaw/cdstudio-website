@@ -13,9 +13,11 @@ const Clients = () => (
       </p>
     </Reveal>
     <ul className="mt-14 grid grid-cols-2 gap-6 md:mt-20 md:grid-cols-4 md:gap-12">
-      {clients.map((client) => (
+      {clients.map((client, index) => (
         <li key={client.name}>
-          <ClientLogo client={client} />
+          <Reveal from="left" delay={(index % 4) * 0.1}>
+            <ClientLogo client={client} />
+          </Reveal>
         </li>
       ))}
     </ul>
