@@ -7,6 +7,7 @@ import ProjectImage from "@/components/ui/ProjectImage";
 import RoundButton from "@/components/ui/RoundButton";
 import { START_A_PROJECT } from "@/lib/navigation";
 import type { Project } from "@/lib/projects";
+import ProjectStory from "./ProjectStory";
 import Slideshow, { CARD_SIZES } from "./Slideshow";
 import { FLIGHT, useCardFlight } from "./useCardFlight";
 
@@ -136,11 +137,11 @@ const ProjectWindow: FC<ProjectWindowProps> = ({
                 )}
               </div>
             </div>
-            {/* PLACEHOLDER until a second large image is supplied. */}
-            <div data-arrive="still" className="shrink-0 px-6 pb-32 md:px-12 md:pb-12">
-              <div className="grid h-64 place-items-center rounded-xl bg-foreground/12 md:aspect-1184/666 md:h-auto">
-                <p className="type-label">{project.name} image 2</p>
-              </div>
+            <div
+              data-arrive="still"
+              className="shrink-0 px-6 pb-36 md:px-12 md:pb-24"
+            >
+              <ProjectStory project={project} />
             </div>
           </div>
 
