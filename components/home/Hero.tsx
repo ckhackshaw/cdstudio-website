@@ -16,10 +16,12 @@ import { FC, PointerEvent, useEffect, useRef } from "react";
 import LitHeadline from "@/components/ui/LitHeadline";
 import { useCalmMotion } from "@/lib/useCalmMotion";
 
-/** Where the light settles once it has crossed the wall, in percent. */
-const REST = { x: 68, y: 30 };
-const COLUMNS = [0, 1, 2, 3, 4];
-const ROWS = [0, 1, 2, 3, 4, 5];
+/** Where the light settles, in percent, and how large it has grown, in vmax. */
+const REST = { x: 33, y: 35, radius: 50 };
+// The outer columns and rows start off screen. They fill the corners the tilt
+// would leave empty, on any screen and while scrolling.
+const COLUMNS = [-1, 0, 1, 2, 3, 4, 5];
+const ROWS = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const wallImages = [
   "/ofc.png",
@@ -43,12 +45,12 @@ const WallColumn: FC<{
       style={{ y }}
       className={`flex flex-col gap-4 md:gap-6 ${
         index % 2 ? "" : "mt-28"
-      } ${index > 2 ? "hidden md:flex" : ""}`}
+      } ${index > 3 ? "hidden md:flex" : ""}`}
     >
       {ROWS.map((row) => (
         <Image
           key={row}
-          src={wallImages[(index * 2 + row + (index > 2 ? 1 : 0)) % 6]}
+          src={wallImages[(index * 2 + row + (index > 2 ? 1 : 0) + 6) % 6]}
           alt=""
           width={391}
           height={330}
@@ -85,7 +87,7 @@ const Hero = () => {
     if (calm) {
       lightX.set(REST.x);
       lightY.set(REST.y);
-      radius.set(42);
+      radius.set(REST.radius);
       wipe.set(100);
       return;
     }
@@ -95,7 +97,8 @@ const Hero = () => {
     const intro = [
       animate(lightX, [-12, 104, REST.x], { ...sweep, ease }),
       animate(lightY, [72, 58, REST.y], { ...sweep, ease }),
-      animate(radius, [16, 24, 42], { ...sweep, ease }),
+      // Small while it crosses the wall, then it opens up as it settles.
+      animate(radius, [16, 24, REST.radius], { ...sweep, ease }),
       animate(wipe, [-26, 100], { duration: 2.1, delay: 0.4, ease }),
     ];
 
@@ -111,7 +114,7 @@ const Hero = () => {
           ease: "easeInOut",
         } as const;
         drift.current = [
-          animate(lightX, [REST.x, 22, REST.x], loop),
+          animate(lightX, [REST.x, 78, REST.x], loop),
           animate(lightY, [REST.y, 40, REST.y], loop),
         ];
       }
@@ -147,9 +150,11 @@ const Hero = () => {
       onPointerMove={followPointer}
       className="relative h-svh min-h-120 overflow-hidden"
     >
+      {/* Reaches one spare column past each side and one spare row above. The
+          fixed pivot means adding rows below does not move the wall. */}
       <div
         aria-hidden
-        className="absolute inset-x-[-12%] top-[-58vw] grid -rotate-6 grid-cols-3 gap-4 md:top-[-16.5vw] md:grid-cols-5 md:gap-6"
+        className="absolute inset-x-[calc(-53.33%-0.333rem)] top-[calc(-92.88vw-0.44rem)] grid origin-[50%_calc(156.88vw+0.44rem)] transform-[perspective(120vw)_rotateX(8deg)_rotate(-16deg)] grid-cols-5 gap-4 md:inset-x-[calc(-36.8%-0.3rem)] md:top-[calc(-37.43vw-0.5rem)] md:origin-[50%_calc(88.43vw+0.5rem)] md:grid-cols-7 md:gap-6"
       >
         {COLUMNS.map((index) => (
           <WallColumn key={index} index={index} progress={progress} calm={calm} />
