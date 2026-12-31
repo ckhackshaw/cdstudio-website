@@ -1,6 +1,5 @@
 import Button from "@/components/ui/Button";
 import GrowingGlow from "@/components/ui/GrowingGlow";
-import Reveal from "@/components/ui/Reveal";
 import ScrollHeadline from "@/components/ui/ScrollHeadline";
 import { START_A_PROJECT } from "@/lib/navigation";
 
@@ -19,14 +18,13 @@ const ContactSection = () => (
       <ScrollHeadline
         text="Let’s connect"
         className="type-headline max-w-[5em] md:max-w-none"
-      />
-      <Reveal className="flex flex-col items-start gap-7 md:gap-8">
+      >
         <p className="type-body max-w-80 md:max-w-110">
           Tell us about your business and who you want to reach. We’ll help you
           connect the dots.
         </p>
         <Button href={START_A_PROJECT}>Start a project</Button>
-      </Reveal>
+      </ScrollHeadline>
     </div>
   </section>
 );

@@ -1,14 +1,23 @@
 "use client";
 
-import { useScroll, useTransform } from "motion/react";
-import { FC, ReactNode, useRef, useState } from "react";
+import {
+  animate,
+  useMotionValue,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+} from "motion/react";
+import { Children, FC, ReactNode, useRef, useState } from "react";
 import LitHeadline from "./LitHeadline";
 import Reveal from "./Reveal";
 
 interface ScrollHeadlineProps {
   text: string;
   className?: string;
-  /** Fades in from the left once the light has crossed the heading. */
+  /**
+   * Each child fades in from the left, one after another, once the light has
+   * crossed the heading.
+   */
   children?: ReactNode;
 }
 
@@ -23,7 +32,18 @@ const ScrollHeadline: FC<ScrollHeadlineProps> = ({
     target: box,
     offset: ["start 0.95", "start 0.55"],
   });
-  const wipe = useTransform(scrollYProgress, [0, 1], [-26, 100]);
+  const scrolled = useTransform(scrollYProgress, [0, 1], [-26, 100]);
+
+  // On tall screens the last heading can reach the bottom of the page before
+  // its light has finished, so the light carries on by itself.
+  const { scrollYProgress: page } = useScroll();
+  const finish = useMotionValue(-26);
+  useMotionValueEvent(page, "change", (progress) => {
+    if (progress > 0.995 && !finish.isAnimating() && finish.get() < 100) {
+      animate(finish, 100, { duration: 1.2, ease: [0.45, 0, 0.2, 1] });
+    }
+  });
+  const wipe = useTransform(() => Math.max(scrolled.get(), finish.get()));
 
   const [lit, setLit] = useState(false);
 
@@ -38,11 +58,11 @@ const ScrollHeadline: FC<ScrollHeadlineProps> = ({
           className={`max-md:text-balance ${className}`}
         />
       </div>
-      {children && (
-        <Reveal from="left" ready={lit}>
-          {children}
+      {Children.toArray(children).map((child, index) => (
+        <Reveal key={index} from="left" ready={lit} delay={index * 0.15}>
+          {child}
         </Reveal>
-      )}
+      ))}
     </>
   );
 };
