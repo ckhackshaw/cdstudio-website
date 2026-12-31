@@ -7,6 +7,7 @@ import ProjectCard from "@/components/ui/ProjectCard";
 import Reveal from "@/components/ui/Reveal";
 import { featured, Project, projectHref, projects } from "@/lib/projects";
 import ProjectWindow from "./ProjectWindow";
+import { CARD_SIZES } from "./Slideshow";
 
 const PAGE = "/our-work";
 const others = projects.filter(
@@ -49,7 +50,7 @@ const ProjectGrid = () => {
                 compact
                 revealTitle
                 titleDelay={(index % 3) * 0.1}
-                sizes="(width >= 71.5rem) 328px, (width >= 40rem) 45vw, 100vw"
+                sizes={CARD_SIZES}
                 onClick={(event) => openProject(event, project)}
               />
             </Reveal>
