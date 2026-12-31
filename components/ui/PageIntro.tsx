@@ -22,7 +22,7 @@ const PageIntro: FC<PageIntroProps> = ({ title, text, onLit }) => {
     <section className="relative overflow-hidden pt-40 pb-18 md:pt-55 md:pb-30">
       <div
         aria-hidden
-        className="glow absolute top-[-13.75rem] left-2.5 size-180 opacity-60 md:top-[-18.75rem] md:right-[-25rem] md:left-auto md:h-225 md:w-275 md:opacity-50"
+        className="glow glow-on absolute top-[-13.75rem] left-2.5 size-180 opacity-60 md:top-[-18.75rem] md:right-[-25rem] md:left-auto md:h-225 md:w-275 md:opacity-50"
       />
       <div
         aria-hidden

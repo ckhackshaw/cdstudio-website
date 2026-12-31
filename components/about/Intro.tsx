@@ -4,7 +4,7 @@ const Intro = () => (
   <section className="relative overflow-hidden pt-40 pb-28 md:pt-65 md:pb-40">
     <div
       aria-hidden
-      className="glow absolute top-[-10rem] left-2.5 size-180 opacity-60 md:top-[-15rem] md:right-[-32.5rem] md:left-auto md:h-295 md:w-345"
+      className="glow glow-on absolute top-[-10rem] left-2.5 size-180 opacity-60 md:top-[-15rem] md:right-[-32.5rem] md:left-auto md:h-295 md:w-345"
     />
     <div
       aria-hidden
