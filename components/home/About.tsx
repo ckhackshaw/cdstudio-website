@@ -101,7 +101,7 @@ const About = () => {
 
   return (
     <section ref={section} className="h-[270svh] motion-reduce:h-auto">
-      <div className="sticky top-0 flex min-h-svh items-center overflow-hidden py-20 motion-reduce:static lg:items-start lg:pt-[14svh]">
+      <div className="sticky top-0 flex min-h-svh items-center overflow-hidden py-20 motion-reduce:relative lg:items-start lg:pt-[14svh]">
         <GrowingGlow>
           <div className="glow absolute right-[-21.25rem] bottom-[-10rem] h-165 w-180 opacity-50 md:right-[-36.25rem] md:bottom-[-23.75rem] md:h-245 md:w-320" />
         </GrowingGlow>
