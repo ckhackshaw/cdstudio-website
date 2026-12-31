@@ -77,7 +77,7 @@ const Services = () => {
               bandIsIn ? "" : "scale-x-0"
             }`}
           />
-          <div className="page-width relative flex h-full justify-between gap-8">
+          <div className="mx-auto w-full max-w-400 px-6 md:px-8 relative flex h-full justify-between gap-8">
             {/* Each service has its own heading, so these are only for show. */}
             <div
               aria-hidden

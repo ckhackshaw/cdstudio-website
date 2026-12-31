@@ -25,7 +25,7 @@ const ServiceSection: FC<ServiceSectionProps> = ({ service, ready }) => {
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="page-width scroll-mt-20 pt-14 pb-28 md:scroll-mt-40 md:pt-24 md:pb-40"
+      className="mx-auto w-full max-w-400 px-6 md:px-8 scroll-mt-20 pt-14 pb-28 md:scroll-mt-40 md:pt-24 md:pb-40"
     >
       <h2 id={`${id}-title`} className="sr-only">
         {name}
@@ -36,13 +36,13 @@ const ServiceSection: FC<ServiceSectionProps> = ({ service, ready }) => {
         className="grid gap-10 md:grid-cols-2 md:gap-12"
       >
         <LineGroup>
-          <p className="type-body">
+          <p className="type-body max-w-130">
             <Lines>{description}</Lines>
           </p>
           <h3 className="type-label mt-10 md:mt-12">
             <Lines>Who it’s for</Lines>
           </h3>
-          <p className="type-accent mt-2">
+          <p className="type-accent mt-2 max-w-130">
             <Lines>{audience}</Lines>
           </p>
         </LineGroup>
@@ -78,7 +78,7 @@ const ServiceSection: FC<ServiceSectionProps> = ({ service, ready }) => {
           uncover
           revealTitle
           media={id === "apps" ? <AppScreens /> : undefined}
-          sizes="(width >= 71.5rem) 1080px, 100vw"
+          sizes="(width >= 100rem) 1536px, 100vw"
         />
         {others.length > 0 && (
           <>
@@ -90,7 +90,7 @@ const ServiceSection: FC<ServiceSectionProps> = ({ service, ready }) => {
                     uncover
                     revealTitle
                     titleDelay={index * 0.12}
-                    sizes="(width >= 71.5rem) 516px, (width >= 48rem) 45vw, 100vw"
+                    sizes="(width >= 100rem) 744px, (width >= 48rem) 48vw, 100vw"
                   />
                 </li>
               ))}

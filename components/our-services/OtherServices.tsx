@@ -52,7 +52,7 @@ const OtherServices = () => {
   };
 
   return (
-    <section id="other-services" className="page-width py-28 md:py-40">
+    <section id="other-services" className="mx-auto w-full max-w-400 px-6 md:px-8 py-28 md:py-40">
       <ScrollHeadline text="Other services" className="type-statement" />
       <Reveal>
         <p className="type-body mt-4 max-w-95 md:mt-6">

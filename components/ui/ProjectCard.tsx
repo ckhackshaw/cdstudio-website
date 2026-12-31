@@ -53,7 +53,7 @@ const ProjectCard: FC<ProjectCardProps> = ({
         className={`relative overflow-hidden rounded-xl ${
           media ? "aspect-342/420" : "aspect-516/435"
         } ${
-          large ? "md:aspect-1080/620" : "md:rounded-2xl"
+          large ? "md:aspect-1376/700" : "md:rounded-2xl"
         }`}
       >
         <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none">
