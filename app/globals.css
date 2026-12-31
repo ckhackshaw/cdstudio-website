@@ -180,7 +180,7 @@ body {
  */
 @utility glow-on {
   animation:
-    glow-expand 2.2s cubic-bezier(0.45, 0, 0.2, 1) backwards,
+    glow-expand 2.2s cubic-bezier(0.2, 0.6, 0.2, 1) backwards,
     glow-show 2.2s ease-out backwards;
   &::before {
     content: "";
@@ -213,7 +213,7 @@ body {
   from {
     opacity: 0;
   }
-  15% {
+  5% {
     opacity: 1;
   }
 }
