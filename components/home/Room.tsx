@@ -6,7 +6,7 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import { FC, useRef } from "react";
+import { CSSProperties, FC, useRef } from "react";
 import ProjectButton from "@/components/ui/ProjectButton";
 import ProjectImage from "@/components/ui/ProjectImage";
 import { getProject } from "@/lib/projects";
@@ -18,22 +18,26 @@ const ROOM_LIGHT =
 interface RoomProps {
   slug: string;
   line: string;
+  /** Where its light bursts from, in percent of the screen. */
+  origin: { x: number; y: number };
+  /** Set when another room comes next, so this one holds while it opens. */
+  followed?: boolean;
 }
 
 /**
- * The screen holds still for this long, in svh. The times below are how far
- * into that hold each part starts and ends.
+ * How long the screen holds still, in svh, and how much longer when the next
+ * room opens over this one. The section is one screen taller than its hold.
  */
-const HELD = 304;
-const during = (from: number, to: number) => [from / HELD, to / HELD];
+const HOLD = 304;
+const NEXT_OPENS = 70;
 
 /**
  * A full-screen project in its own colours. It lies over the end of the
- * About section, which holds still beneath it, so its light bursts out of the
- * blue glow there. The name rises, the image uncovers itself, and then the
- * other images move past.
+ * section before it, which must hold still for 70svh while this one's light
+ * bursts open. The name rises, the image uncovers itself, and then the other
+ * images move past.
  */
-const Room: FC<RoomProps> = ({ slug, line }) => {
+const Room: FC<RoomProps> = ({ slug, line, origin, followed = false }) => {
   const project = getProject(slug);
   const { paper, ink } = project.colors ?? {
     paper: "var(--band)",
@@ -46,8 +50,12 @@ const Room: FC<RoomProps> = ({ slug, line }) => {
     offset: ["start start", "end end"],
   });
 
+  // How far into the hold each part starts and ends.
+  const hold = HOLD + (followed ? NEXT_OPENS : 0);
+  const during = (from: number, to: number) => [from / hold, to / hold];
+
   const radius = useTransform(held, during(0, 69), [0, 150]);
-  const clipPath = useMotionTemplate`circle(${radius}vmax at 94% 75%)`;
+  const clipPath = useMotionTemplate`circle(${radius}vmax at ${origin.x}% ${origin.y}%)`;
   const nameY = useTransform(held, during(28, 69), ["135%", "0%"]);
   const detail = useTransform(held, during(60, 83), [0, 1]);
   const covered = useTransform(held, during(37, 87), [100, 0]);
@@ -58,7 +66,11 @@ const Room: FC<RoomProps> = ({ slug, line }) => {
   const slide = useTransform(held, during(110, 282), [0, 1]);
 
   return (
-    <section ref={room} className="pointer-events-none relative -mt-[170svh] h-[404svh] motion-reduce:mt-0 motion-reduce:h-auto">
+    <section
+      ref={room}
+      style={{ "--hold": `${hold}svh` } as CSSProperties}
+      className="pointer-events-none relative -mt-[170svh] h-[calc(100svh+var(--hold))] motion-reduce:mt-0 motion-reduce:h-auto"
+    >
       <div className="sticky top-0 h-svh min-h-140 overflow-hidden motion-reduce:static motion-reduce:h-auto">
         <motion.div
           style={{
@@ -72,7 +84,7 @@ const Room: FC<RoomProps> = ({ slug, line }) => {
           <div className="mx-auto flex h-full max-w-400 flex-col gap-9 px-6 pt-16 md:flex-row md:items-center md:justify-between md:gap-8 md:px-8 md:pt-0">
             <div className="flex flex-col items-start gap-6 md:gap-11">
               <h2 className="type-project">
-                {project.name.split(" ").map((word) => (
+                {(project.shortName ?? project.name).split(" ").map((word) => (
                   <span
                     key={word}
                     className="-mb-[0.2em] block overflow-hidden pb-[0.2em]"
