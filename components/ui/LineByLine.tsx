@@ -1,0 +1,91 @@
+"use client";
+
+import { inView } from "motion/react";
+import { FC, ReactNode, useEffect, useRef } from "react";
+import { slideIn } from "@/lib/slideIn";
+import { useCalmMotion } from "@/lib/useCalmMotion";
+
+/** Seconds between one line starting and the next. */
+const LINE_GAP = 0.08;
+const EASE = [0.25, 0.1, 0.25, 1] as const;
+
+/** Text inside a LineGroup. Hidden until its line slides in. */
+export const Lines: FC<{ children: string }> = ({ children }) =>
+  children.split(" ").map((word, index) => (
+    <span key={index}>
+      <span
+        data-word
+        className="inline-block opacity-0 motion-reduce:opacity-100"
+      >
+        {word}
+      </span>{" "}
+    </span>
+  ));
+
+/** A block of text, such as a column, that starts when it is scrolled to. */
+export const LineGroup: FC<{ children: ReactNode }> = ({ children }) => (
+  <div data-line-group>{children}</div>
+);
+
+interface LineByLineProps {
+  children: ReactNode;
+  className?: string;
+  /** Set to false to hold everything back, such as until a title is lit. */
+  ready?: boolean;
+}
+
+/**
+ * Slides the Lines in each LineGroup in from the left, one line at a time.
+ * Each group follows on from the last line of the group before.
+ */
+const LineByLine: FC<LineByLineProps> = ({
+  children,
+  className,
+  ready = true,
+}) => {
+  const box = useRef<HTMLDivElement>(null);
+  const calm = useCalmMotion();
+
+  useEffect(() => {
+    if (calm || !ready || !box.current) return;
+    const groups = [...box.current.querySelectorAll("[data-line-group]")].map(
+      (group) => [...group.querySelectorAll<HTMLElement>("[data-word]")],
+    );
+    let start = 0;
+    return inView(
+      groups.map(([firstWord]) => firstWord),
+      (firstWord) => {
+        const now = performance.now() / 1000;
+        start = Math.max(now, start);
+
+        // Words with the same top edge are on the same line, however the
+        // text wraps, so they move together.
+        let line: number | undefined;
+        groups
+          .find((words) => words[0] === firstWord)
+          ?.forEach((word) => {
+            if (word.offsetTop !== line) {
+              line = word.offsetTop;
+              start += LINE_GAP;
+            }
+            const isHeading = word.closest("h2, h3");
+            slideIn(word, {
+              from: isHeading ? "-20px 0" : "-15px 0",
+              duration: isHeading ? 0.4 : 0.35,
+              delay: start - now,
+              ease: EASE,
+            });
+          });
+      },
+      { margin: "0px 0px -8% 0px" },
+    );
+  }, [calm, ready]);
+
+  return (
+    <div ref={box} className={className}>
+      {children}
+    </div>
+  );
+};
+
+export default LineByLine;
