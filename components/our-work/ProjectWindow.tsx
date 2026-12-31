@@ -65,15 +65,15 @@ const ProjectWindow: FC<ProjectWindowProps> = ({
         className="relative mx-auto h-full overflow-hidden md:my-10 md:h-[calc(100dvh-5rem)] md:w-[min(80rem,calc(100vw-4rem))] md:rounded-3xl"
       >
         <div data-flight="surface" className="absolute inset-0 bg-surface" />
-        {/* The card's photo, shown only while it travels. */}
-        <div
-          data-flight="photo"
-          aria-hidden
-          className="absolute inset-x-0 top-0 z-30 hidden overflow-hidden"
-        >
-          <ProjectImage project={project} sizes={CARD_SIZES} priority />
-        </div>
         <div data-flight="content" className="relative h-full">
+          {/* The card's photo, shown only while it travels. */}
+          <div
+            data-flight="photo"
+            aria-hidden
+            className="absolute top-0 left-0 z-30 hidden overflow-hidden"
+          >
+            <ProjectImage project={project} sizes={CARD_SIZES} priority />
+          </div>
           <RoundButton
             icon="close"
             aria-label="Close project"
@@ -90,8 +90,16 @@ const ProjectWindow: FC<ProjectWindowProps> = ({
             {/* Shrinks into the bar at the top, so it never leaves the screen. */}
             <div
               ref={titleRow}
-              className="sticky z-10 flex shrink-0 items-center justify-between gap-6 bg-surface px-6 pt-10 md:px-12 md:pt-14"
+              data-flight="bar"
+              className="sticky z-10 flex shrink-0 items-center justify-between gap-6 px-6 pt-10 md:px-12 md:pt-14"
             >
+              <div
+                data-flight="bar-surface"
+                aria-hidden
+                className="absolute inset-0 bg-surface"
+              >
+                <span className="absolute inset-x-0 bottom-0 h-px bg-foreground/12 opacity-[calc((var(--dock)-0.8)*5)]" />
+              </div>
               <div className="origin-left translate-y-[calc(var(--dock)*var(--dock-y))] scale-[calc(1-var(--dock)*var(--dock-shrink))]">
                 <h2 data-flight="title" className="type-statement">
                   {project.name}
@@ -103,10 +111,6 @@ const ProjectWindow: FC<ProjectWindowProps> = ({
                   <Button href={START_A_PROJECT}>Start a project</Button>
                 </div>
               </div>
-              <span
-                aria-hidden
-                className="absolute inset-x-0 bottom-0 h-px bg-foreground/12 opacity-[calc((var(--dock)-0.8)*5)]"
-              />
             </div>
             <div className="flex flex-col gap-8 px-6 pt-10 pb-14 md:flex-row md:justify-between md:px-12 md:pb-18">
               <p data-arrive="left" className="type-body max-w-150">{project.summary}</p>
