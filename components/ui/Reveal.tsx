@@ -14,6 +14,11 @@ interface RevealProps {
   from?: keyof typeof STARTS;
   /** Set to false to hold it back, such as until a heading is lit. */
   ready?: boolean;
+  /**
+   * Starts as soon as any of it shows, rather than a little way up the screen.
+   * For content at the end of the page, which can never scroll higher.
+   */
+  atPageEnd?: boolean;
   className?: string;
 }
 
@@ -23,6 +28,7 @@ const Reveal: FC<RevealProps> = ({
   delay = 0,
   from = "below",
   ready = true,
+  atPageEnd = false,
   className = "",
 }) => {
   const box = useRef<HTMLDivElement>(null);
@@ -40,9 +46,9 @@ const Reveal: FC<RevealProps> = ({
           ease: [0.2, 0.7, 0.2, 1],
         });
       },
-      { margin: "0px 0px -12% 0px" },
+      { margin: atPageEnd ? "0px" : "0px 0px -12% 0px" },
     );
-  }, [calm, delay, from, ready]);
+  }, [atPageEnd, calm, delay, from, ready]);
 
   return (
     <div
