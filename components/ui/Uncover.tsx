@@ -26,7 +26,7 @@ const Uncover: FC<UncoverProps> = ({
   delay = 0,
   ready = true,
 }) => {
-  // Watched instead of the image, which is fully clipped at first.
+  // Watched instead of the image, which starts outside the box.
   const box = useRef<HTMLDivElement>(null);
   const calm = useCalmMotion();
 
@@ -42,20 +42,27 @@ const Uncover: FC<UncoverProps> = ({
           delay,
           ease: [0.2, 0.7, 0.2, 1] as const,
         };
+        // The cover slides up while the image slides down inside it by the
+        // same amount, so only the edge seems to move. Animating a clip-path
+        // is simpler, but Chrome can leave the image blank after a fast scroll.
         play(cover, {
-          from: { clipPath: "inset(100% 0 0 0)", opacity: "0" },
-          to: { clipPath: "inset(0 0 0 0)", opacity: "1" },
+          from: { translate: "0 100%", opacity: "0" },
+          to: { translate: "0 0", opacity: "1" },
           ...timing,
         });
-        play(image, { from: { scale: "1.3" }, to: { scale: "1" }, ...timing });
+        play(image, {
+          from: { translate: "0 -100%", scale: "1.3" },
+          to: { translate: "0 0", scale: "1" },
+          ...timing,
+        });
       },
       { amount },
     );
   }, [amount, calm, delay, ready]);
 
   return (
-    <div ref={box} className={`relative ${className}`}>
-      <div className="absolute inset-0 overflow-hidden rounded-[inherit] opacity-0 [clip-path:inset(100%_0_0_0)] motion-reduce:opacity-100 motion-reduce:[clip-path:none]">
+    <div ref={box} className={`relative overflow-hidden ${className}`}>
+      <div className="absolute inset-0 overflow-hidden opacity-0 motion-reduce:opacity-100">
         <div className="absolute inset-0">{children}</div>
       </div>
     </div>
