@@ -4,10 +4,18 @@ import { animate, useMotionValue } from "motion/react";
 import { FC, useEffect } from "react";
 import LitHeadline from "./LitHeadline";
 
+interface PageTitleProps {
+  text: string;
+  className?: string;
+  /** Called once the light has crossed the whole title. */
+  onLit?: () => void;
+}
+
 /** The main heading of an inner page. The light passes over it on load. */
-const PageTitle: FC<{ text: string; className?: string }> = ({
+const PageTitle: FC<PageTitleProps> = ({
   text,
   className = "type-headline",
+  onLit,
 }) => {
   const wipe = useMotionValue(-26);
 
@@ -20,7 +28,14 @@ const PageTitle: FC<{ text: string; className?: string }> = ({
     return () => sweep.stop();
   }, [wipe]);
 
-  return <LitHeadline text={text} wipe={wipe} className={className} />;
+  return (
+    <LitHeadline
+      text={text}
+      wipe={wipe}
+      onLit={onLit}
+      className={className}
+    />
+  );
 };
 
 export default PageTitle;

@@ -1,10 +1,11 @@
 "use client";
 
-import { animate, inView, useMotionValueEvent, useScroll } from "motion/react";
+import { inView, useMotionValueEvent, useScroll } from "motion/react";
 import Link from "next/link";
 import { CSSProperties, FC, ReactNode, useEffect, useRef, useState } from "react";
 import { getProject, projectHref } from "@/lib/projects";
 import { services } from "@/lib/services";
+import { slideIn } from "@/lib/slideIn";
 import { useCalmMotion } from "@/lib/useCalmMotion";
 
 /** Screens where the band follows the mouse. Everywhere else, it scrolls. */
@@ -64,11 +65,12 @@ const ServiceList = () => {
         const now = performance.now() / 1000;
         start = Math.max(now, start + NAME_GAP);
         const delay = start - now;
-        animate(
-          name,
-          { opacity: [0, 1], x: [-60, 0] },
-          { duration: 0.9, delay, ease: [0.2, 0.7, 0.2, 1] },
-        );
+        slideIn(name, {
+          from: "-60px 0",
+          duration: 0.9,
+          delay,
+          ease: [0.2, 0.7, 0.2, 1],
+        });
         if (name === names.at(-1)) {
           timer = window.setTimeout(
             () => setArrived(true),

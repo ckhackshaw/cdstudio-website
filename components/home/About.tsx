@@ -12,6 +12,7 @@ import {
 import { FC, useEffect, useRef } from "react";
 import Button from "@/components/ui/Button";
 import GrowingGlow from "@/components/ui/GrowingGlow";
+import { slideIn } from "@/lib/slideIn";
 import { useCalmMotion } from "@/lib/useCalmMotion";
 
 const LEAD =
@@ -82,11 +83,12 @@ const About = () => {
           start = Math.max(now, start + STAGGER);
         }
         const delay = Math.max(0, start - now);
-        animate(
-          item,
-          { opacity: [0, 1], y: ["1.25em", "0em"] },
-          { duration: DURATION, delay, ease: EASE },
-        );
+        slideIn(item, {
+          from: "0 1.25em",
+          duration: DURATION,
+          delay,
+          ease: EASE,
+        });
         if (item === highlight.current?.lastElementChild) {
           animate(limit, 100, {
             duration: FILL,
