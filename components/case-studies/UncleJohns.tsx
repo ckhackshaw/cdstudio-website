@@ -79,15 +79,12 @@ const UncleJohns = () => (
       </ul>
     </StudySection>
 
-    <StudySection
+    <PostWall
       id={sectionId(slug, "the-posts")}
       title="The posts"
       text="Placeholder text. One or two sentences on what we post, how often, and what holds it all together."
-    >
-      <Reveal>
-        <PostWall rows={posts} />
-      </Reveal>
-    </StudySection>
+      rows={posts}
+    />
 
     <StudySection
       id={sectionId(slug, "the-campaign")}

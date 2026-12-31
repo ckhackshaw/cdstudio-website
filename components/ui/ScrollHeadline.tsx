@@ -7,7 +7,7 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import { Children, FC, ReactNode, useRef, useState } from "react";
+import { Children, FC, ReactNode, RefObject, useRef, useState } from "react";
 import LitHeadline from "./LitHeadline";
 import Reveal from "./Reveal";
 
@@ -19,6 +19,8 @@ interface ScrollHeadlineProps {
    * crossed the heading.
    */
   children?: ReactNode;
+  /** For a heading that is held still: the section it is held in. */
+  track?: RefObject<HTMLElement | null>;
 }
 
 /** A section heading that lights up as it scrolls into view. */
@@ -26,10 +28,11 @@ const ScrollHeadline: FC<ScrollHeadlineProps> = ({
   text,
   className = "",
   children,
+  track,
 }) => {
   const box = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
-    target: box,
+    target: track ?? box,
     offset: ["start 0.95", "start 0.55"],
   });
   const scrolled = useTransform(scrollYProgress, [0, 1], [-26, 100]);
