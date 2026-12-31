@@ -1,95 +1,117 @@
 "use client";
 
-import { FC, useState } from "react";
-import { caseStudies, CaseStudy, sectionId } from "@/lib/caseStudies";
+import { motion, MotionValue } from "motion/react";
+import { CSSProperties, FC, useState } from "react";
+import { CaseStudy, sectionId, studyColor } from "@/lib/caseStudies";
 import { getProject } from "@/lib/projects";
-import { useActiveSection } from "@/lib/useActiveSection";
+import { useStudyProgress } from "@/lib/useStudyProgress";
 
 interface MenuProps {
-  /** The study this menu sits beside. Its sections are listed. */
-  study: CaseStudy;
+  /** Every study, in the order they appear on the page. */
+  studies: CaseStudy[];
 }
 
 interface StudyListProps extends MenuProps {
-  active: number;
+  current: { study: number; section: number };
+  progress: MotionValue<number>[];
   onChoose?: () => void;
 }
 
-/** Every case study by name, with the sections of the current one open. */
-const StudyList: FC<StudyListProps> = ({ study, active, onChoose }) => (
-  <ul className="grid gap-10">
-    {caseStudies.map(({ slug, sections }) => {
-      const current = slug === study.slug;
+const colorOf = ({ slug }: CaseStudy) =>
+  ({ "--study": studyColor(getProject(slug)) }) as CSSProperties;
+
+/**
+ * Every case study by name. The sections of the current one are open, and fold
+ * away as the next one arrives.
+ */
+const StudyList: FC<StudyListProps> = ({
+  studies,
+  current,
+  progress,
+  onChoose,
+}) => (
+  <ul className="grid gap-8">
+    {studies.map((study, index) => {
+      const { slug, sections } = study;
+      const open = index === current.study;
       return (
-        <li key={slug}>
+        <li key={slug} style={colorOf(study)}>
           <a
             href={`#${slug}`}
             onClick={onChoose}
-            className={`focus-ring type-card rounded-sm transition-opacity lg:text-[1.375rem] ${
-              current ? "" : "opacity-60 hover:opacity-100"
+            className={`focus-ring type-card rounded-sm transition-opacity duration-1000 lg:text-[1.375rem] ${
+              open ? "" : "opacity-60 hover:opacity-100"
             }`}
           >
             {getProject(slug).name}
           </a>
-          {current && (
-            <div className="relative mt-4 lg:pl-5">
-              <span
-                aria-hidden
-                className="absolute inset-y-0 left-0 w-0.5 bg-foreground/20 max-lg:hidden"
-              />
-              <span
-                aria-hidden
-                style={{ scale: `1 ${(active + 1) / sections.length}` }}
-                className="absolute inset-y-0 left-0 w-0.5 origin-top bg-(--study) transition-[scale] duration-500 max-lg:hidden"
-              />
-              <ul className="grid gap-1">
-                {sections.map(({ id, name }, index) => (
-                  <li key={id}>
-                    <a
-                      href={`#${sectionId(slug, id)}`}
-                      onClick={onChoose}
-                      aria-current={index === active ? "location" : undefined}
-                      className={`focus-ring type-label block rounded-sm py-2.5 transition lg:py-2 ${
-                        index === active
-                          ? "text-(--study)"
-                          : "opacity-60 hover:opacity-100"
-                      }`}
-                    >
-                      {name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+          <div
+            inert={!open}
+            className={`grid transition-[grid-template-rows,opacity] duration-1400 ease-[cubic-bezier(0.45,0,0.25,1)] motion-reduce:transition-none ${
+              open ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"
+            }`}
+          >
+            <div className="min-h-0 overflow-hidden">
+              <div className="relative mt-4 lg:pl-5">
+                <span
+                  aria-hidden
+                  className="absolute inset-y-0 left-0 w-0.5 bg-foreground/20 max-lg:hidden"
+                />
+                <motion.span
+                  aria-hidden
+                  style={{ scaleY: progress[index] }}
+                  className="absolute inset-y-0 left-0 w-0.5 origin-top bg-(--study) max-lg:hidden"
+                />
+                <ul className="grid gap-1">
+                  {sections.map(({ id, name }, position) => {
+                    const active = open && position === current.section;
+                    return (
+                      <li key={id}>
+                        <a
+                          href={`#${sectionId(slug, id)}`}
+                          onClick={onChoose}
+                          aria-current={active ? "location" : undefined}
+                          className={`type-label block rounded-sm py-2.5 transition focus-visible:outline-2 focus-visible:-outline-offset-2 lg:py-2 ${
+                            active
+                              ? "text-(--study)"
+                              : "opacity-60 hover:opacity-100"
+                          }`}
+                        >
+                          {name}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             </div>
-          )}
+          </div>
         </li>
       );
     })}
   </ul>
 );
 
-const useStudySections = (study: CaseStudy) =>
-  useActiveSection(study.sections.map(({ id }) => sectionId(study.slug, id)));
-
-/** Beside the content on large screens. */
-export const SideMenu: FC<MenuProps> = ({ study }) => (
+/** Stays beside the case studies on large screens. */
+export const SideMenu: FC<MenuProps> = ({ studies }) => (
   <nav
     aria-label="Case study sections"
     className="sticky top-16 self-start max-lg:hidden"
   >
-    <StudyList study={study} active={useStudySections(study)} />
+    <StudyList studies={studies} {...useStudyProgress(studies)} />
   </nav>
 );
 
 /** A slim bar on small screens, which opens into the same list. */
-export const SectionBar: FC<MenuProps> = ({ study }) => {
+export const SectionBar: FC<MenuProps> = ({ studies }) => {
   const [open, setOpen] = useState(false);
-  const active = useStudySections(study);
-  const listId = `${study.slug}-section-list`;
+  const { current, progress } = useStudyProgress(studies);
+  const study = studies[current.study];
 
   return (
     <nav
       aria-label="Case study sections"
+      style={colorOf(study)}
       onKeyDown={(event) => {
         if (event.key === "Escape") setOpen(false);
       }}
@@ -101,12 +123,14 @@ export const SectionBar: FC<MenuProps> = ({ study }) => {
       <button
         type="button"
         aria-expanded={open}
-        aria-controls={listId}
+        aria-controls="section-list"
         onClick={() => setOpen((value) => !value)}
         className="type-label flex h-14 w-full cursor-pointer items-center gap-3 px-6 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground md:px-8"
       >
         <span>{getProject(study.slug).name}</span>
-        <span className="text-(--study)">{study.sections[active].name}</span>
+        <span className="text-(--study) transition-colors duration-500">
+          {study.sections[current.section].name}
+        </span>
         <svg
           viewBox="0 0 20 20"
           fill="none"
@@ -126,21 +150,23 @@ export const SectionBar: FC<MenuProps> = ({ study }) => {
         aria-hidden
         className="absolute inset-x-0 top-13.5 h-0.5 bg-foreground/20"
       />
-      <span
+      <motion.span
+        key={study.slug}
         aria-hidden
-        style={{ scale: `${(active + 1) / study.sections.length} 1` }}
-        className="absolute inset-x-0 top-13.5 h-0.5 origin-left bg-(--study) transition-[scale] duration-500"
+        style={{ scaleX: progress[current.study] }}
+        className="absolute inset-x-0 top-13.5 h-0.5 origin-left bg-(--study)"
       />
       <div
-        id={listId}
+        id="section-list"
         inert={!open}
         className={`absolute inset-x-0 top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto bg-surface px-6 py-6 transition duration-300 md:px-8 ${
           open ? "" : "-translate-y-2 opacity-0"
         }`}
       >
         <StudyList
-          study={study}
-          active={active}
+          studies={studies}
+          current={current}
+          progress={progress}
           onChoose={() => setOpen(false)}
         />
       </div>

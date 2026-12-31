@@ -8,8 +8,8 @@ import type { Client } from "@/lib/about";
 const SIZE = { width: 180, height: 81 };
 
 /**
- * Light grey until hovered, then full colour. Touch screens have no hover, so
- * each row turns to colour as it passes the middle of the screen.
+ * Light grey until hovered, then full colour and gently afloat. Touch screens have no hover, so
+ * each row does the same as it passes the middle of the screen.
  */
 const ClientLogo: FC<{ client: Client }> = ({ client }) => {
   const box = useRef<HTMLDivElement>(null);
@@ -21,7 +21,7 @@ const ClientLogo: FC<{ client: Client }> = ({ client }) => {
       data-centred={centred}
       className="group flex h-20.5 items-center md:h-30"
     >
-      <div className="relative w-30.5 md:w-45">
+      <div className="buoy relative w-30.5 md:w-45">
         <Image
           {...SIZE}
           src={client.light}

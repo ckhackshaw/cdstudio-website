@@ -1,5 +1,6 @@
 import { ChangeEvent, FC, ReactNode } from "react";
 import { LONG_LIMIT, Question, SHORT_LIMIT } from "@/lib/projectForm";
+import SlideOpen from "./SlideOpen";
 
 interface FieldProps {
   name: Question;
@@ -22,12 +23,15 @@ const errorId = (name: Question) => `${name}-error`;
 export const FieldError: FC<{ name: Question; children?: string }> = ({
   name,
   children,
-}) =>
-  children ? (
-    <p id={errorId(name)} className="type-label mt-2 text-error">
-      {children}
-    </p>
-  ) : null;
+}) => (
+  <SlideOpen>
+    {children && (
+      <p id={errorId(name)} className="type-label pt-2 text-error">
+        {children}
+      </p>
+    )}
+  </SlideOpen>
+);
 
 const Field: FC<FieldProps & { children: ReactNode }> = ({
   name,
@@ -144,10 +148,10 @@ export const ChoiceField: FC<ChoiceFieldProps> = ({
         return (
           <label
             key={choice.id}
-            className={`type-label flex cursor-pointer items-center gap-2 rounded-full border px-6 py-3.5 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-foreground ${
+            className={`type-label relative isolate flex cursor-pointer items-center overflow-hidden rounded-full border bg-foreground/8 px-6 py-3.5 transition-colors duration-300 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-foreground ${
               selected
-                ? "border-accent bg-accent text-background"
-                : `bg-foreground/8 hover:border-foreground/70 ${
+                ? "border-accent text-background"
+                : `hover:border-foreground/70 ${
                     error ? "border-error" : "border-foreground/40"
                   }`
             }`}
@@ -167,20 +171,36 @@ export const ChoiceField: FC<ChoiceFieldProps> = ({
               }
               className="sr-only"
             />
-            {selected && (
-              <svg
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden
-                className="size-4"
-              >
-                <path d="M3 8.5L6.5 12L13 4.5" />
-              </svg>
-            )}
+            {/* The colour fills in from the left, then the tick is drawn. */}
+            <span
+              aria-hidden
+              className={`absolute -inset-px -z-10 origin-left bg-accent transition-transform duration-400 ease-out motion-reduce:transition-none ${
+                selected ? "" : "scale-x-0"
+              }`}
+            />
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+              className={`h-4 transition-[width,margin] duration-300 ease-out motion-reduce:transition-none ${
+                selected ? "mr-2 w-4" : "w-0"
+              }`}
+            >
+              <path
+                d="M3 8.5L6.5 12L13 4.5"
+                pathLength={1}
+                strokeDasharray="1 2"
+                className={`motion-reduce:transition-none ${
+                  selected
+                    ? "transition-[stroke-dashoffset] delay-200 duration-300 [stroke-dashoffset:0]"
+                    : "opacity-0 [stroke-dashoffset:1]"
+                }`}
+              />
+            </svg>
             {choice.name}
           </label>
         );

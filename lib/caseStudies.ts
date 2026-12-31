@@ -1,4 +1,5 @@
 import type { AppScreen } from "@/components/ui/PhoneMockup";
+import type { Project } from "@/lib/projects";
 
 export interface CaseStudySection {
   id: string;
@@ -28,10 +29,25 @@ export const caseStudies: CaseStudy[] = [
       { id: "the-results", name: "The results" },
     ],
   },
+  {
+    slug: "uncle-johns-bakery",
+    sections: [
+      { id: "overview", name: "Overview" },
+      { id: "the-challenge", name: "The challenge" },
+      { id: "the-idea", name: "The idea" },
+      { id: "the-posts", name: "The posts" },
+      { id: "the-campaign", name: "The campaign" },
+      { id: "the-results", name: "The results" },
+    ],
+  },
 ];
 
 /** Section ids include the project, because every study shares one page. */
 export const sectionId = (slug: string, id: string) => `${slug}-${id}`;
+
+/** The colour that marks a study's links and lines on the dark page. */
+export const studyColor = ({ colors }: Project) =>
+  colors?.light ?? colors?.paper ?? "var(--accent)";
 
 export interface AppFeature {
   name: string;

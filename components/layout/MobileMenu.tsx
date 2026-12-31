@@ -18,7 +18,7 @@ const MobileMenu = () => {
         aria-label="Open menu"
         aria-haspopup="dialog"
         onClick={() => menu.current?.showModal()}
-        className="focus-ring flex size-11 cursor-pointer items-center justify-end rounded-sm"
+        className="focus-ring arrive flex size-11 cursor-pointer items-center justify-end rounded-sm [--delay:0.7s] [--from-x:20px]"
       >
         <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden>
           <path

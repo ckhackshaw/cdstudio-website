@@ -1,12 +1,13 @@
 import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
+import ScrollHeadline from "@/components/ui/ScrollHeadline";
 import ServiceList from "./ServiceList";
 
 const Services = () => (
   <section className="py-28 md:py-40">
-    <Reveal className="page-width">
-      <h2 className="type-card">What we do</h2>
-    </Reveal>
+    <div className="page-width">
+      <ScrollHeadline text="What we do" className="type-statement" />
+    </div>
     <div className="my-10 md:my-14">
       <ServiceList />
     </div>

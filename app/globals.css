@@ -174,6 +174,56 @@ body {
   );
 }
 
+/*
+ * The light at the top of a page starts as a small solid circle, then expands
+ * while the circle fades out into the soft glow. After that it stays still.
+ */
+@utility glow-on {
+  animation:
+    glow-expand 2.2s cubic-bezier(0.2, 0.6, 0.2, 1) backwards,
+    glow-show 2.2s ease-out backwards;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: 60%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--glow) 90%, transparent);
+    opacity: 0;
+    animation: glow-circle 1.6s ease-in-out backwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    &::before {
+      animation: none;
+    }
+  }
+}
+
+@keyframes glow-expand {
+  from {
+    scale: 0.04;
+  }
+}
+
+@keyframes glow-show {
+  from {
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+}
+
+@keyframes glow-circle {
+  from {
+    opacity: 1;
+  }
+}
+
 @utility focus-ring {
   &:focus-visible {
     outline: 2px solid currentColor;
@@ -191,6 +241,86 @@ body {
   .lit-letter {
     font-weight: 800;
     opacity: 1;
+  }
+}
+
+/*
+ * Fades and slides something into place when the page loads. Set where it
+ * comes from with --from-x or --from-y, and its turn with --delay.
+ */
+@utility arrive {
+  animation: arrive var(--time, 0.5s) cubic-bezier(0.25, 0.1, 0.25, 1)
+    var(--delay, 0s) backwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: var(--from-x, 0) var(--from-y, 0);
+  }
+}
+
+/*
+ * Lifts and drifts like something floating in calm water while the .group
+ * around it is hovered, or centred on a touch screen. --afloat is how far
+ * afloat it is, from 0 to 1. Fading that, and only pausing the drift, lets it
+ * settle back from wherever it is instead of snapping. The bob and the sway
+ * take different times, so the pattern never visibly repeats.
+ */
+@property --afloat {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.buoy {
+  --afloat: 0;
+  animation:
+    bob 2.8s ease-in-out infinite alternate paused,
+    sway 3.7s ease-in-out infinite alternate paused;
+  transition: --afloat 1.4s ease-in-out;
+}
+
+@media (hover: hover) {
+  .group:hover .buoy {
+    --afloat: 1;
+    animation-play-state: running;
+  }
+}
+
+@media (hover: none) {
+  .group[data-centred="true"] .buoy {
+    --afloat: 1;
+    animation-play-state: running;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buoy {
+    animation: none;
+  }
+}
+
+@keyframes bob {
+  from {
+    translate: 0 calc(var(--afloat) * -7px);
+  }
+  to {
+    translate: 0 calc(var(--afloat) * -13px);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(calc(var(--afloat) * -2px))
+      rotate(calc(var(--afloat) * -1.2deg));
+  }
+  to {
+    transform: translateX(calc(var(--afloat) * 2px))
+      rotate(calc(var(--afloat) * 1.2deg));
   }
 }
 

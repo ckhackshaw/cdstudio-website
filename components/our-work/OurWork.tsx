@@ -1,25 +1,18 @@
 import ContactSection from "@/components/layout/ContactSection";
-import PageIntro from "@/components/ui/PageIntro";
-import Reveal from "@/components/ui/Reveal";
 import ScrollHeadline from "@/components/ui/ScrollHeadline";
-import Featured from "./Featured";
+import Opening from "./Opening";
 import ProjectGrid from "./ProjectGrid";
 
 /** Shared by /our-work and each project's own address, /our-work/[slug]. */
 const OurWork = () => (
   <>
-    <PageIntro
-      title="Our work"
-      text="Brands, websites, apps and campaigns, made with the businesses behind them."
-    />
-    <Featured />
+    <Opening />
     <section className="page-width py-28 md:pt-60 md:pb-40">
-      <ScrollHeadline text="More projects" className="type-statement" />
-      <Reveal>
+      <ScrollHeadline text="More projects" className="type-statement">
         <p className="type-body mt-4 md:mt-6">
           Choose a project to see what we did.
         </p>
-      </Reveal>
+      </ScrollHeadline>
       <ProjectGrid />
     </section>
     <ContactSection />

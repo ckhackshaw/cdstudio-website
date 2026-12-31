@@ -1,17 +1,4 @@
-import { useSyncExternalStore } from "react";
-
-const query = "(prefers-reduced-motion: reduce)";
-
-const subscribe = (onChange: () => void) => {
-  const media = window.matchMedia(query);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-};
+import { useMedia } from "./useMedia";
 
 /** True when the visitor has asked their device for reduced motion. */
-export const useCalmMotion = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(query).matches,
-    () => false,
-  );
+export const useCalmMotion = () => useMedia("(prefers-reduced-motion: reduce)");

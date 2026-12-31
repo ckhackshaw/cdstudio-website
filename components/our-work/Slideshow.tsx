@@ -5,6 +5,10 @@ import ProjectImage from "@/components/ui/ProjectImage";
 import RoundButton from "@/components/ui/RoundButton";
 import type { Project } from "@/lib/projects";
 
+/** Matches the cards in ProjectGrid, so their photos are already loaded. */
+export const CARD_SIZES =
+  "(width >= 71.5rem) 328px, (width >= 40rem) 45vw, 100vw";
+
 /** Swipes by itself on touch screens, because the slides are a scroll strip. */
 const Slideshow: FC<{ project: Project }> = ({ project }) => {
   const strip = useRef<HTMLUListElement>(null);
@@ -20,6 +24,7 @@ const Slideshow: FC<{ project: Project }> = ({ project }) => {
 
   return (
     <div
+      data-flight="slides"
       role="group"
       aria-roledescription="slideshow"
       aria-label={`${project.name} images`}
@@ -31,6 +36,12 @@ const Slideshow: FC<{ project: Project }> = ({ project }) => {
         className="flex h-full snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain motion-reduce:scroll-auto"
       >
         <li className="relative w-full shrink-0 snap-center overflow-hidden">
+          {/* The card's photo stands in until the large one has loaded. */}
+          {project.image && (
+            <div aria-hidden className="absolute inset-0">
+              <ProjectImage project={project} sizes={CARD_SIZES} />
+            </div>
+          )}
           <ProjectImage
             project={project}
             sizes="(width >= 84rem) 1280px, 100vw"
@@ -51,12 +62,14 @@ const Slideshow: FC<{ project: Project }> = ({ project }) => {
       <RoundButton
         icon="previous"
         aria-label="Previous image"
+        data-arrive="still"
         onClick={() => move(-1)}
         className="absolute top-1/2 left-3 -translate-y-1/2 md:left-6"
       />
       <RoundButton
         icon="next"
         aria-label="Next image"
+        data-arrive="still"
         onClick={() => move(1)}
         className="absolute top-1/2 right-3 -translate-y-1/2 md:right-6"
       />

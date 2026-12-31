@@ -6,7 +6,7 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import { FC, useRef } from "react";
+import { CSSProperties, FC, useRef } from "react";
 import ProjectButton from "@/components/ui/ProjectButton";
 import ProjectImage from "@/components/ui/ProjectImage";
 import { getProject } from "@/lib/projects";
@@ -18,13 +18,26 @@ const ROOM_LIGHT =
 interface RoomProps {
   slug: string;
   line: string;
+  /** Where its light bursts from, in percent of the screen. */
+  origin: { x: number; y: number };
+  /** Set when another room comes next, so this one holds while it opens. */
+  followed?: boolean;
 }
 
 /**
- * A full-screen project in its own colours. Light opens the room as it
- * scrolls in, then the screen holds still while the images move past.
+ * How long the screen holds still, in svh, and how much longer when the next
+ * room opens over this one. The section is one screen taller than its hold.
  */
-const Room: FC<RoomProps> = ({ slug, line }) => {
+const HOLD = 304;
+const NEXT_OPENS = 70;
+
+/**
+ * A full-screen project in its own colours. It lies over the end of the
+ * section before it, which must hold still for 70svh while this one's light
+ * bursts open. The name rises, the image uncovers itself, and then the other
+ * images move past.
+ */
+const Room: FC<RoomProps> = ({ slug, line, origin, followed = false }) => {
   const project = getProject(slug);
   const { paper, ink } = project.colors ?? {
     paper: "var(--band)",
@@ -32,23 +45,32 @@ const Room: FC<RoomProps> = ({ slug, line }) => {
   };
 
   const room = useRef<HTMLElement>(null);
-  const { scrollYProgress: arriving } = useScroll({
-    target: room,
-    offset: ["start end", "start start"],
-  });
   const { scrollYProgress: held } = useScroll({
     target: room,
     offset: ["start start", "end end"],
   });
 
-  const radius = useTransform(arriving, [0.1, 0.95], [0, 130]);
-  const clipPath = useMotionTemplate`circle(${radius}vmax at 50% 20%)`;
-  const nameY = useTransform(arriving, [0.55, 1], ["110%", "0%"]);
-  const detail = useTransform(arriving, [0.8, 1], [0, 1]);
-  const slide = useTransform(held, [0.12, 0.9], [0, 1]);
+  // How far into the hold each part starts and ends.
+  const hold = HOLD + (followed ? NEXT_OPENS : 0);
+  const during = (from: number, to: number) => [from / hold, to / hold];
+
+  const radius = useTransform(held, during(0, 69), [0, 150]);
+  const clipPath = useMotionTemplate`circle(${radius}vmax at ${origin.x}% ${origin.y}%)`;
+  const nameY = useTransform(held, during(28, 69), ["135%", "0%"]);
+  const detail = useTransform(held, during(60, 83), [0, 1]);
+  const covered = useTransform(held, during(37, 87), [100, 0]);
+  const imageClip = useMotionTemplate`inset(${covered}% 0% 0% 0% round 1rem)`;
+  const imageScale = useTransform(held, during(37, 138), [1.3, 1]);
+  const imageY = useTransform(held, during(37, 110), [70, 0]);
+  const others = useTransform(held, during(85, 110), [0, 1]);
+  const slide = useTransform(held, during(110, 282), [0, 1]);
 
   return (
-    <section ref={room} className="relative h-[320svh] motion-reduce:h-auto">
+    <section
+      ref={room}
+      style={{ "--hold": `${hold}svh` } as CSSProperties}
+      className="pointer-events-none relative -mt-[170svh] h-[calc(100svh+var(--hold))] motion-reduce:mt-0 motion-reduce:h-auto"
+    >
       <div className="sticky top-0 h-svh min-h-140 overflow-hidden motion-reduce:static motion-reduce:h-auto">
         <motion.div
           style={{
@@ -57,12 +79,12 @@ const Room: FC<RoomProps> = ({ slug, line }) => {
             backgroundColor: paper,
             backgroundImage: ROOM_LIGHT,
           }}
-          className="h-full motion-reduce:[clip-path:none]!"
+          className="pointer-events-auto h-full motion-reduce:[clip-path:none]!"
         >
           <div className="mx-auto flex h-full max-w-400 flex-col gap-9 px-6 pt-16 md:flex-row md:items-center md:justify-between md:gap-8 md:px-8 md:pt-0">
             <div className="flex flex-col items-start gap-6 md:gap-11">
               <h2 className="type-project">
-                {project.name.split(" ").map((word) => (
+                {(project.shortName ?? project.name).split(" ").map((word) => (
                   <span
                     key={word}
                     className="-mb-[0.2em] block overflow-hidden pb-[0.2em]"
@@ -114,23 +136,31 @@ const Room: FC<RoomProps> = ({ slug, line }) => {
                 style={{ "--slid": slide } as object}
                 className="flex translate-y-[calc(var(--slid)*var(--travel))] flex-col gap-(--gap) [--travel:calc(100cqh-1.5rem-3*var(--slide)-2*var(--gap))] motion-reduce:translate-y-0! md:pt-[calc((100svh-var(--slide))/2)] md:[--travel:calc(-2*(var(--slide)+var(--gap)))] md:motion-reduce:pt-10"
               >
-                <div className="relative h-(--slide) shrink-0 overflow-hidden rounded-xl md:rounded-2xl">
-                  <ProjectImage
-                    project={project}
-                    sizes="(width >= 48rem) 47vw, 100vw"
-                  />
-                </div>
+                <motion.div
+                  style={{ clipPath: imageClip, y: imageY }}
+                  className="relative h-(--slide) shrink-0 overflow-hidden rounded-xl motion-reduce:transform-none! motion-reduce:[clip-path:none]! md:rounded-2xl"
+                >
+                  <motion.div
+                    style={{ scale: imageScale }}
+                    className="absolute inset-0 motion-reduce:transform-none!"
+                  >
+                    <ProjectImage
+                      project={project}
+                      sizes="(width >= 48rem) 47vw, 100vw"
+                    />
+                  </motion.div>
+                </motion.div>
                 {/* PLACEHOLDERS until more photos are supplied. */}
                 {[2, 3].map((number) => (
-                  <div
+                  <motion.div
                     key={number}
-                    style={{ backgroundColor: `${ink}29` }}
-                    className="grid h-(--slide) shrink-0 place-items-center rounded-xl md:rounded-2xl"
+                    style={{ backgroundColor: `${ink}29`, opacity: others }}
+                    className="grid h-(--slide) shrink-0 place-items-center rounded-xl motion-reduce:opacity-100! md:rounded-2xl"
                   >
                     <p className="type-label">
                       {project.name} image {number}
                     </p>
-                  </div>
+                  </motion.div>
                 ))}
               </motion.div>
             </div>

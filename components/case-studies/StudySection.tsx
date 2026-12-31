@@ -16,7 +16,7 @@ const StudySection: FC<StudySectionProps> = ({ id, title, text, children }) => (
       <p className="type-body mt-4 max-w-150 md:mt-6">{text}</p>
     </Reveal>
     {children && (
-      <div className="mt-10 grid gap-10 md:mt-14 md:gap-14">{children}</div>
+      <div className="mt-10 grid grid-cols-1 gap-10 md:mt-14 md:gap-14">{children}</div>
     )}
   </section>
 );

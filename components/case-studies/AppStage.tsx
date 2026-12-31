@@ -3,11 +3,12 @@
 import { useMotionValueEvent, useScroll } from "motion/react";
 import { FC, useRef, useState } from "react";
 import PhoneMockup from "@/components/ui/PhoneMockup";
+import Reveal from "@/components/ui/Reveal";
 import type { AppFeature } from "@/lib/caseStudies";
 
 /**
  * The phone stays still while the page scrolls. Each feature lights up in
- * turn and the phone shows the matching screen.
+ * turn and the matching screen slides across the phone.
  */
 const AppStage: FC<{ features: AppFeature[] }> = ({ features }) => {
   const track = useRef<HTMLDivElement>(null);
@@ -63,17 +64,13 @@ const AppStage: FC<{ features: AppFeature[] }> = ({ features }) => {
             aria-hidden
             className="glow absolute top-1/2 left-1/2 size-160 -translate-1/2 opacity-25 [--glow-color:var(--study)] lg:size-270"
           />
-          {features.map(({ screen }, index) => (
-            <div
-              key={screen}
-              aria-hidden={index !== active}
-              className={`absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none ${
-                index === active ? "" : "opacity-0"
-              }`}
-            >
-              <PhoneMockup screen={screen} className="w-full" />
-            </div>
-          ))}
+          <Reveal from="deep" className="relative">
+            <PhoneMockup
+              screen={features[active].screen}
+              screens={features.map(({ screen }) => screen)}
+              className="w-full"
+            />
+          </Reveal>
         </div>
         <div aria-hidden className="flex w-full gap-2 lg:hidden">
           {features.map(({ name }, index) => (

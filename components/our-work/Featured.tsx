@@ -1,84 +1,174 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "motion/react";
-import { FC, useRef } from "react";
+import {
+  motion,
+  MotionValue,
+  useScroll,
+  useTransform,
+} from "motion/react";
+import { FC, useEffect, useRef, useState } from "react";
+import LineByLine, { LineGroup, Lines } from "@/components/ui/LineByLine";
 import ProjectButton from "@/components/ui/ProjectButton";
 import ProjectImage from "@/components/ui/ProjectImage";
+import Reveal from "@/components/ui/Reveal";
+import RisingWords from "@/components/ui/RisingWords";
+import Uncover from "@/components/ui/Uncover";
 import { featured, getProject } from "@/lib/projects";
+import { slideIn } from "@/lib/slideIn";
+import { useCalmMotion } from "@/lib/useCalmMotion";
+
+const EASE = [0.2, 0.7, 0.2, 1] as const;
 
 interface PanelProps {
   slug: string;
   line: string;
   focus: string;
-  last: boolean;
+  index: number;
+  /** How far the list has scrolled past the top of the screen, 0 to 1. */
+  progress: MotionValue<number>;
+  /** The panels stay hidden until this is true. */
+  ready: boolean;
 }
 
-/** Sticks to the top of the screen while the next panel slides over it. */
-const Panel: FC<PanelProps> = ({ slug, line, focus, last }) => {
+/**
+ * Sticks to the top of the screen while the next panel slides over it. Panels
+ * on screen when the page opens rise into place. Then, as each is seen, its
+ * name rises, its details arrive line by line and its photo uncovers.
+ */
+const Panel: FC<PanelProps> = ({ slug, line, focus, index, progress, ready }) => {
   const project = getProject(slug);
   const { paper, ink } = project.colors ?? {
     paper: "var(--band)",
     ink: "var(--foreground)",
   };
-  const panel = useRef<HTMLLIElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: panel,
-    offset: ["start start", "end start"],
-  });
-  const scale = useTransform(scrollYProgress, [0, 1], [1, last ? 1 : 0.92]);
+  // Sinks back while the next panel covers it.
+  const isLast = index === featured.length - 1;
+  const scale = useTransform(
+    progress,
+    [index / featured.length, (index + 1) / featured.length],
+    [1, isLast ? 1 : 0.86],
+  );
+
+  const card = useRef<HTMLDivElement>(null);
+  const calm = useCalmMotion();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (calm || !ready || !card.current) return;
+    const onScreen =
+      card.current.getBoundingClientRect().top < window.innerHeight;
+    const delay = 0.25 + index * 0.25;
+    if (onScreen) {
+      slideIn(card.current, {
+        from: "0 90px",
+        duration: 1.2,
+        delay,
+        ease: EASE,
+      });
+    } else {
+      card.current.style.opacity = "1";
+    }
+    const timer = setTimeout(
+      () => setOpen(true),
+      onScreen ? (delay + 0.4) * 1000 : 0,
+    );
+    return () => clearTimeout(timer);
+  }, [calm, index, ready]);
 
   return (
-    <li ref={panel}>
-      <motion.article
-        style={{ scale, backgroundColor: paper, color: ink }}
-        className="flex origin-top flex-col overflow-hidden rounded-3xl md:h-[min(53.75rem,calc(100svh-2.5rem))] md:min-h-150 md:rounded-[2rem]"
-      >
-        <div className="flex flex-col items-start gap-5 p-6 md:gap-4 md:p-12">
-          <div className="flex w-full flex-col-reverse items-start gap-5 md:flex-row md:justify-between">
-            <h2 className="type-project">{project.shortName ?? project.name}</h2>
-            <p className="type-label relative rounded-full px-4 py-2">
-              <span
-                aria-hidden
-                style={{ backgroundColor: ink }}
-                className="absolute inset-0 rounded-full opacity-15"
-              />
-              Featured
-            </p>
-          </div>
-          <div className="flex w-full flex-col items-start gap-5 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="type-accent">{project.work}</p>
-              <p className="type-body mt-2 max-w-105">{line}</p>
+    // Overlaps the panel before it by the size of its rounded corners, so that
+    // panel shows behind them.
+    <li className={index > 0 ? "-mt-6 md:-mt-8" : ""}>
+      <div ref={card} className="opacity-0 motion-reduce:opacity-100">
+        <motion.article
+          style={{ scale, backgroundColor: paper, color: ink }}
+          className="motion-reduce:transform-none! flex origin-top flex-col overflow-hidden rounded-t-3xl md:h-[min(53.75rem,calc(100svh-2.5rem))] md:min-h-150 md:rounded-t-[2rem]"
+        >
+          <div className="flex flex-col items-start gap-5 p-6 md:gap-4 md:p-12">
+            <div className="flex w-full flex-col-reverse items-start gap-5 md:flex-row md:justify-between">
+              <h2 className="type-project">
+                <RisingWords ready={open}>
+                  {project.shortName ?? project.name}
+                </RisingWords>
+              </h2>
+              <Reveal from="right" ready={open} delay={0.4}>
+                <p className="type-label relative rounded-full px-4 py-2">
+                  <span
+                    aria-hidden
+                    style={{ backgroundColor: ink }}
+                    className="absolute inset-0 rounded-full opacity-15"
+                  />
+                  Featured
+                </p>
+              </Reveal>
             </div>
-            {project.caseStudy ? (
-              <ProjectButton href={project.caseStudy} ink={ink} paper={paper}>
-                Case study
-              </ProjectButton>
-            ) : (
-              <p className="type-label">Case study coming soon</p>
-            )}
+            <LineByLine ready={open} delay={0.4} className="w-full">
+              <LineGroup className="flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between">
+                <div>
+                  <p className="type-accent">
+                    <Lines>{project.work}</Lines>
+                  </p>
+                  <p className="type-body mt-2 max-w-105">
+                    <Lines>{line}</Lines>
+                  </p>
+                </div>
+                <Reveal from="right" ready={open} delay={0.7}>
+                  {project.caseStudy ? (
+                    <ProjectButton
+                      href={project.caseStudy}
+                      ink={ink}
+                      paper={paper}
+                    >
+                      Case study
+                    </ProjectButton>
+                  ) : (
+                    <p className="type-label">Case study coming soon</p>
+                  )}
+                </Reveal>
+              </LineGroup>
+            </LineByLine>
           </div>
-        </div>
-        <div className="relative h-80 overflow-hidden md:h-auto md:min-h-0 md:flex-1">
-          <ProjectImage
-            project={project}
-            sizes="(width >= 90rem) 1376px, 100vw"
-            className={focus}
-          />
-        </div>
-      </motion.article>
+          <Uncover
+            ready={open}
+            amount="some"
+            delay={0.8}
+            className="h-80 md:h-auto md:min-h-0 md:flex-1"
+          >
+            <ProjectImage
+              project={project}
+              sizes="(width >= 90rem) 1376px, 100vw"
+              className={focus}
+            />
+          </Uncover>
+        </motion.article>
+      </div>
     </li>
   );
 };
 
-const Featured = () => (
-  <section aria-label="Featured projects" className="px-6 md:px-8">
-    <ul className="mx-auto max-w-344 *:sticky *:top-3 md:*:top-5">
-      {featured.map((item, index) => (
-        <Panel key={item.slug} {...item} last={index === featured.length - 1} />
-      ))}
-    </ul>
-  </section>
-);
+const Featured: FC<{ ready: boolean }> = ({ ready }) => {
+  // Measured on the list because the panels themselves stick to the screen.
+  const list = useRef<HTMLUListElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: list,
+    offset: ["start start", "end start"],
+  });
+
+  return (
+    <section aria-label="Featured projects" className="px-6 md:px-8">
+      <ul ref={list} className="mx-auto max-w-344 *:sticky *:top-3 md:*:top-5">
+        {featured.map((item, index) => (
+          <Panel
+            key={item.slug}
+            {...item}
+            index={index}
+            progress={scrollYProgress}
+            ready={ready}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+};
 
 export default Featured;

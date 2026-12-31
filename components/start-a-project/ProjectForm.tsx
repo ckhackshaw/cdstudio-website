@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { FormEvent, useRef, useState, useSyncExternalStore } from "react";
 import { buttonStyles } from "@/components/ui/Button";
 import PageTitle from "@/components/ui/PageTitle";
+import Reveal from "@/components/ui/Reveal";
 import {
   Answers,
   checkAnswers,
@@ -15,8 +16,12 @@ import {
   steps,
 } from "@/lib/projectForm";
 import { sendEnquiry } from "@/lib/sendEnquiry";
+import { useCalmMotion } from "@/lib/useCalmMotion";
+import Arrive, { ArrivalContext, stepVariants } from "./Arrive";
 import Progress from "./Progress";
+import SlideOpen from "./SlideOpen";
 import StepFields from "./StepFields";
+import StepLight from "./StepLight";
 import ThankYou from "./ThankYou";
 
 type Status = "editing" | "sending" | "failed" | "sent";
@@ -33,19 +38,10 @@ const useLinkedService = () => {
   return serviceChoices.some((choice) => choice.id === id) ? id : null;
 };
 
-const slide = {
-  enter: (direction: number) => ({ x: direction * 48, opacity: 0 }),
-  still: { x: 0, opacity: 1 },
-  leave: (direction: number) => ({ x: direction * -48, opacity: 0 }),
-};
-
 const newEnquiryId = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
-
-/** The banner's glow gets brighter with every step. */
-const glowStrength = [0.3, 0.5, 0.7, 0.9];
 
 const ProjectForm = () => {
   const linkedService = useLinkedService();
@@ -53,7 +49,9 @@ const ProjectForm = () => {
   const [servicesTouched, setServicesTouched] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [step, setStep] = useState(0);
-  const [direction, setDirection] = useState(1);
+  const [arrival, setArrival] = useState({ direction: 1, opening: true });
+  const [lit, setLit] = useState(false);
+  const ready = useCalmMotion() || lit;
   const [status, setStatus] = useState<Status>("editing");
   const form = useRef<HTMLFormElement>(null);
   const trap = useRef<HTMLInputElement>(null);
@@ -73,7 +71,7 @@ const ProjectForm = () => {
   };
 
   const goTo = (next: number) => {
-    setDirection(next > step ? 1 : -1);
+    setArrival({ direction: next > step ? 1 : -1, opening: false });
     setErrors({});
     setStatus("editing");
     setStep(next);
@@ -90,7 +88,7 @@ const ProjectForm = () => {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (status === "sending") return;
+    if (status === "sending" || status === "sent") return;
 
     const { questions } = steps[step];
     const found = checkAnswers(answers, questions);
@@ -126,114 +124,134 @@ const ProjectForm = () => {
     setStatus(sent ? "sent" : "failed");
   };
 
-  if (status === "sent") return <ThankYou />;
-
+  const sent = status === "sent";
   const last = step === steps.length - 1;
   const sendLabel = {
     editing: "Send",
     sending: "Sending",
     failed: "Try again",
+    sent: "Sent",
   }[status];
 
   return (
-    <>
-      <section className="relative overflow-hidden pt-32 pb-8 md:pt-40 md:pb-10">
-        <div
-          aria-hidden
-          style={{ opacity: glowStrength[step] }}
-          className="glow absolute top-[-13.75rem] left-2.5 size-180 transition-opacity duration-1000 md:top-[-18.75rem] md:right-[-25rem] md:left-auto md:h-225 md:w-275"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-x-0 bottom-0 h-30 bg-linear-to-b from-transparent to-background md:h-40"
-        />
-        <div className="relative mx-auto max-w-400 px-6 md:px-8">
-          <PageTitle text="Start a project" />
-          <p className="type-body mt-4 max-w-110 md:mt-6">
-            Four short steps. We’ll reply within three working days.
-          </p>
-        </div>
-      </section>
-
-      <form
-        ref={form}
-        noValidate
-        onSubmit={submit}
-        className="page-width scroll-mt-6 overflow-x-clip pt-8 pb-24 md:pt-12 md:pb-40"
-      >
-        <Progress step={step} />
-
-        {/* A trap for bots. People never see it or reach it. */}
-        <div aria-hidden className="absolute -left-[9999px]">
-          <label htmlFor="leave-empty">Leave this empty</label>
-          <input
-            ref={trap}
-            id="leave-empty"
-            name="leave-empty"
-            tabIndex={-1}
-            autoComplete="off"
-          />
-        </div>
-
-        <AnimatePresence mode="wait" initial={false} custom={direction}>
+    <div className="relative">
+      <StepLight step={step} sent={sent} />
+      <AnimatePresence mode="wait">
+        {sent ? (
+          <div key="sent" className="relative">
+            <ThankYou />
+          </div>
+        ) : (
           <motion.div
-            key={step}
-            custom={direction}
-            variants={slide}
-            initial="enter"
-            animate="still"
-            exit="leave"
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            onAnimationComplete={(name) => {
-              if (name === "still") focusStep();
-            }}
-            className="mt-10 grid gap-10 md:mt-18 lg:grid-cols-[20.5rem_minmax(0,1fr)] lg:gap-12"
+            key="form"
+            exit={{ opacity: 0, transition: { duration: 0.4 } }}
+            className="relative"
           >
-            <div>
-              <h2 tabIndex={-1} className="type-card outline-none">
-                {steps[step].name}
-              </h2>
-              <p className="type-body mt-2 md:mt-4">{steps[step].intro}</p>
-            </div>
-            <div>
-              <StepFields
+            <section className="mx-auto max-w-400 px-6 pt-32 pb-8 md:px-8 md:pt-40 md:pb-10">
+              <PageTitle text="Start a project" onLit={() => setLit(true)} />
+              <Reveal from="left" ready={lit}>
+                <p className="type-body mt-4 max-w-110 md:mt-6">
+                  Four short steps. We’ll reply within three working days.
+                </p>
+              </Reveal>
+            </section>
+
+            <form
+              ref={form}
+              noValidate
+              onSubmit={submit}
+              className="mx-auto max-w-400 scroll-mt-6 overflow-x-clip px-6 pt-8 pb-24 md:px-8 md:pt-12 md:pb-40"
+            >
+              <Progress
                 step={step}
-                answers={answers}
-                errors={errors}
-                onAnswer={answer}
+                ready={ready}
+                onChoose={status === "sending" ? undefined : goTo}
               />
-              <div role="alert">
-                {status === "failed" && (
-                  <p className="type-body mt-6 text-error md:mt-8">
-                    Sorry, that didn’t send. Your answers are still here, so
-                    please try again.
-                  </p>
-                )}
+
+              {/* A trap for bots. People never see it or reach it. */}
+              <div aria-hidden className="absolute -left-[9999px]">
+                <label htmlFor="leave-empty">Leave this empty</label>
+                <input
+                  ref={trap}
+                  id="leave-empty"
+                  name="leave-empty"
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
               </div>
-              <div className="mt-10 flex gap-3 md:mt-12 md:justify-between">
-                {step > 0 && (
-                  <button
-                    type="button"
-                    disabled={status === "sending"}
-                    onClick={() => goTo(step - 1)}
-                    className="type-label cursor-pointer rounded-full bg-foreground/12 px-5.5 py-3 transition-colors hover:bg-foreground/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+
+              <ArrivalContext value={arrival}>
+                <AnimatePresence mode="wait" custom={arrival}>
+                  <motion.div
+                    key={step}
+                    custom={arrival}
+                    variants={stepVariants}
+                    initial="start"
+                    animate={ready ? "still" : "start"}
+                    exit="leave"
+                    onAnimationStart={(name) => {
+                      if (name === "still" && !arrival.opening) focusStep();
+                    }}
+                    // The fields start level with the second name above.
+                    className="mt-10 grid gap-10 md:mt-18 lg:grid-cols-[25%_minmax(0,44rem)] lg:gap-0"
                   >
-                    Back
-                  </button>
-                )}
-                <button
-                  type="submit"
-                  aria-disabled={status === "sending"}
-                  className={`${buttonStyles} aria-disabled:opacity-60 max-md:flex-1 md:ml-auto`}
-                >
-                  {last ? sendLabel : "Next"}
-                </button>
-              </div>
-            </div>
+                    <div className="lg:pr-8">
+                      <Arrive>
+                        <h2 tabIndex={-1} className="type-card outline-none">
+                          {steps[step].name}
+                        </h2>
+                      </Arrive>
+                      <Arrive>
+                        <p className="type-body mt-2 md:mt-4">
+                          {steps[step].intro}
+                        </p>
+                      </Arrive>
+                    </div>
+                    <div>
+                      <StepFields
+                        step={step}
+                        answers={answers}
+                        errors={errors}
+                        onAnswer={answer}
+                      />
+                      <div role="alert">
+                        <SlideOpen>
+                          {status === "failed" && (
+                            <p className="type-body pt-6 text-error md:pt-8">
+                              Sorry, that didn’t send. Your answers are still
+                              here, so please try again.
+                            </p>
+                          )}
+                        </SlideOpen>
+                      </div>
+                      <Arrive className="mt-10 flex gap-3 md:mt-12 md:justify-between">
+                        {step > 0 && (
+                          <button
+                            type="button"
+                            disabled={status === "sending"}
+                            onClick={() => goTo(step - 1)}
+                            className="type-label cursor-pointer rounded-full bg-foreground/12 px-5.5 py-3 transition-colors hover:bg-foreground/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+                          >
+                            Back
+                          </button>
+                        )}
+                        <button
+                          type="submit"
+                          aria-disabled={status === "sending"}
+                          className={`${buttonStyles} aria-disabled:opacity-60 max-md:flex-1 md:ml-auto`}
+                        >
+                          {last ? sendLabel : "Next"}
+                        </button>
+                      </Arrive>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </ArrivalContext>
+            </form>
           </motion.div>
-        </AnimatePresence>
-      </form>
-    </>
+        )}
+      </AnimatePresence>
+    </div>
   );
 };
 
