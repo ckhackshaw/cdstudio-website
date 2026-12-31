@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  inView,
   motion,
   MotionValue,
   useScroll,
@@ -12,8 +11,10 @@ import LineByLine, { LineGroup, Lines } from "@/components/ui/LineByLine";
 import ProjectButton from "@/components/ui/ProjectButton";
 import ProjectImage from "@/components/ui/ProjectImage";
 import Reveal from "@/components/ui/Reveal";
+import RisingWords from "@/components/ui/RisingWords";
+import Uncover from "@/components/ui/Uncover";
 import { featured, getProject } from "@/lib/projects";
-import { play, slideIn } from "@/lib/slideIn";
+import { slideIn } from "@/lib/slideIn";
 import { useCalmMotion } from "@/lib/useCalmMotion";
 
 const EASE = [0.2, 0.7, 0.2, 1] as const;
@@ -49,8 +50,6 @@ const Panel: FC<PanelProps> = ({ slug, line, focus, index, progress, ready }) =>
   );
 
   const card = useRef<HTMLDivElement>(null);
-  const name = useRef<HTMLHeadingElement>(null);
-  const photo = useRef<HTMLDivElement>(null);
   const calm = useCalmMotion();
   const [open, setOpen] = useState(false);
 
@@ -76,39 +75,6 @@ const Panel: FC<PanelProps> = ({ slug, line, focus, index, progress, ready }) =>
     return () => clearTimeout(timer);
   }, [calm, index, ready]);
 
-  useEffect(() => {
-    if (calm || !open || !name.current || !photo.current) return;
-    const stopName = inView(
-      name.current,
-      (heading) => {
-        heading.querySelectorAll<HTMLElement>("[data-rise]").forEach((word) =>
-          play(word, {
-            from: { translate: "0 135%" },
-            to: { translate: "0 0" },
-            duration: 1.1,
-            delay: 0,
-            ease: EASE,
-          }),
-        );
-      },
-      { margin: "0px 0px -8% 0px" },
-    );
-    const stopPhoto = inView(photo.current, (box) => {
-      const [cover, image] = box.querySelectorAll<HTMLElement>("[data-cover]");
-      const timing = { duration: 1.4, delay: 0.8, ease: EASE };
-      play(cover, {
-        from: { clipPath: "inset(100% 0 0 0)", opacity: "0" },
-        to: { clipPath: "inset(0 0 0 0)", opacity: "1" },
-        ...timing,
-      });
-      play(image, { from: { scale: "1.3" }, to: { scale: "1" }, ...timing });
-    });
-    return () => {
-      stopName();
-      stopPhoto();
-    };
-  }, [calm, open]);
-
   return (
     // Overlaps the panel before it by the size of its rounded corners, so that
     // panel shows behind them.
@@ -120,20 +86,10 @@ const Panel: FC<PanelProps> = ({ slug, line, focus, index, progress, ready }) =>
         >
           <div className="flex flex-col items-start gap-5 p-6 md:gap-4 md:p-12">
             <div className="flex w-full flex-col-reverse items-start gap-5 md:flex-row md:justify-between">
-              <h2 ref={name} className="type-project">
-                {(project.shortName ?? project.name).split(" ").map((word) => (
-                  <span key={word}>
-                    {/* Hides the word until it rises past the bottom edge. */}
-                    <span className="inline-block [clip-path:inset(-0.2em)]">
-                      <span
-                        data-rise
-                        className="inline-block translate-y-[135%] motion-reduce:translate-y-0"
-                      >
-                        {word}
-                      </span>
-                    </span>{" "}
-                  </span>
-                ))}
+              <h2 className="type-project">
+                <RisingWords ready={open}>
+                  {project.shortName ?? project.name}
+                </RisingWords>
               </h2>
               <Reveal from="right" ready={open} delay={0.4}>
                 <p className="type-label relative rounded-full px-4 py-2">
@@ -172,23 +128,18 @@ const Panel: FC<PanelProps> = ({ slug, line, focus, index, progress, ready }) =>
               </LineGroup>
             </LineByLine>
           </div>
-          <div
-            ref={photo}
-            className="relative h-80 overflow-hidden md:h-auto md:min-h-0 md:flex-1"
+          <Uncover
+            ready={open}
+            amount="some"
+            delay={0.8}
+            className="h-80 md:h-auto md:min-h-0 md:flex-1"
           >
-            <div
-              data-cover
-              className="absolute inset-0 opacity-0 [clip-path:inset(100%_0_0_0)] motion-reduce:opacity-100 motion-reduce:[clip-path:none]"
-            >
-              <div data-cover className="absolute inset-0">
-                <ProjectImage
-                  project={project}
-                  sizes="(width >= 90rem) 1376px, 100vw"
-                  className={focus}
-                />
-              </div>
-            </div>
-          </div>
+            <ProjectImage
+              project={project}
+              sizes="(width >= 90rem) 1376px, 100vw"
+              className={focus}
+            />
+          </Uncover>
         </motion.article>
       </div>
     </li>

@@ -1,8 +1,19 @@
-import { FC } from "react";
-import ProjectImage from "@/components/ui/ProjectImage";
-import type { Project } from "@/lib/projects";
+"use client";
 
-/** The full-colour panel that opens a case study. */
+import { inView } from "motion/react";
+import { FC, useEffect, useRef, useState } from "react";
+import ProjectImage from "@/components/ui/ProjectImage";
+import Reveal from "@/components/ui/Reveal";
+import RisingWords from "@/components/ui/RisingWords";
+import Uncover from "@/components/ui/Uncover";
+import type { Project } from "@/lib/projects";
+import { slideIn } from "@/lib/slideIn";
+import { useCalmMotion } from "@/lib/useCalmMotion";
+
+/**
+ * The full-colour panel that opens a case study. The panel rises first, then
+ * the name, the type of work and the photo arrive in turn.
+ */
 const Opening: FC<{ project: Project; first: boolean }> = ({
   project,
   first,
@@ -13,24 +24,56 @@ const Opening: FC<{ project: Project; first: boolean }> = ({
   };
   const Title = first ? "h1" : "h2";
 
+  const panel = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const calm = useCalmMotion();
+
+  useEffect(() => {
+    if (calm || !panel.current) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const stop = inView(panel.current, (element) => {
+      slideIn(element, {
+        from: "0 90px",
+        duration: 1.2,
+        delay: 0.15,
+        ease: [0.2, 0.7, 0.2, 1],
+      });
+      timer = setTimeout(() => setOpen(true), 550);
+    });
+    return () => {
+      stop();
+      clearTimeout(timer);
+    };
+  }, [calm]);
+
   return (
     <div className={`px-6 pb-8 md:px-8 ${first ? "pt-19 lg:pt-27" : ""}`}>
       <div
+        ref={panel}
         style={{ backgroundColor: paper, color: ink }}
-        className="mx-auto flex max-w-344 flex-col overflow-hidden rounded-3xl md:h-[min(47.3rem,calc(100svh-9rem))] md:min-h-130 md:rounded-[2rem]"
+        className="mx-auto flex max-w-344 flex-col overflow-hidden rounded-3xl opacity-0 motion-reduce:opacity-100 md:h-[min(47.3rem,calc(100svh-9rem))] md:min-h-130 md:rounded-[2rem]"
       >
         <div className="p-6 md:px-12 md:pt-12 md:pb-10">
-          <Title className="type-project">{project.name}</Title>
-          <p className="type-accent mt-3 md:mt-4">{project.work}</p>
+          <Title className="type-project">
+            <RisingWords ready={open}>{project.name}</RisingWords>
+          </Title>
+          <Reveal from="left" ready={open} delay={0.4}>
+            <p className="type-accent mt-3 md:mt-4">{project.work}</p>
+          </Reveal>
         </div>
-        <div className="relative h-80 overflow-hidden md:h-auto md:min-h-0 md:flex-1">
+        <Uncover
+          ready={open}
+          amount="some"
+          delay={0.6}
+          className="h-80 md:h-auto md:min-h-0 md:flex-1"
+        >
           <ProjectImage
             project={project}
             priority={first}
             sizes="(width >= 90rem) 1376px, 100vw"
             className="object-top"
           />
-        </div>
+        </Uncover>
       </div>
     </div>
   );
