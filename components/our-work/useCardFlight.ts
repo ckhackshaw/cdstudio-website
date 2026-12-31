@@ -71,10 +71,12 @@ const plotFlight = (panel: HTMLElement, parts: Parts, card: Card) => {
   const toPhoto = slides.offsetHeight;
   const fromRadius = radius(card.photo);
   const toRadius = radius(panel);
-  const titleScale = fontSize(card.title) / fontSize(title);
+  // Once docked in the top bar, the title is already smaller than its font.
+  const docked = toTitle.width / title.offsetWidth;
+  const titleScale = fontSize(card.title) / (fontSize(title) * docked);
   // How far the title has to go, measured from the window's own corner.
-  const titleX = fromTitle.left - from.left - (toTitle.left - to.left);
-  const titleY = fromTitle.top - from.top - (toTitle.top - to.top);
+  const titleX = (fromTitle.left - from.left - (toTitle.left - to.left)) / docked;
+  const titleY = (fromTitle.top - from.top - (toTitle.top - to.top)) / docked;
 
   card.photo.style.opacity = "0";
   card.title.style.opacity = "0";

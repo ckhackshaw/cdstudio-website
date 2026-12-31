@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { FC, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { FC, useLayoutEffect, useRef } from "react";
 import Button from "@/components/ui/Button";
 import ProjectImage from "@/components/ui/ProjectImage";
 import RoundButton from "@/components/ui/RoundButton";
@@ -10,6 +10,7 @@ import type { Project } from "@/lib/projects";
 import ProjectStory from "./ProjectStory";
 import Slideshow, { CARD_SIZES } from "./Slideshow";
 import { FLIGHT, useCardFlight } from "./useCardFlight";
+import { useDockingTitle } from "./useDockingTitle";
 
 interface ProjectWindowProps {
   project: Project;
@@ -25,8 +26,6 @@ const ProjectWindow: FC<ProjectWindowProps> = ({
 }) => {
   const dialog = useRef<HTMLDialogElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const title = useRef<HTMLHeadingElement>(null);
-  const [scrolled, setScrolled] = useState(false);
 
   // Closing before the element is removed returns focus to the card.
   useLayoutEffect(() => {
@@ -38,20 +37,7 @@ const ProjectWindow: FC<ProjectWindowProps> = ({
   // After showModal, because the window has no size until then.
   const panel = useCardFlight(project.slug, fromCard);
 
-  // The sticky header takes over once the big title has scrolled away.
-  useEffect(() => {
-    if (!title.current) return;
-    const observer = new IntersectionObserver(
-      ([entry]) =>
-        setScrolled(
-          !entry.isIntersecting &&
-            entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0) + 88,
-        ),
-      { root: scroller.current, rootMargin: "-88px 0px 0px 0px" },
-    );
-    observer.observe(title.current);
-    return () => observer.disconnect();
-  }, []);
+  const titleRow = useDockingTitle(dialog, scroller);
 
   return (
     <dialog
@@ -64,7 +50,7 @@ const ProjectWindow: FC<ProjectWindowProps> = ({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent text-foreground backdrop:bg-transparent"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent text-foreground [--dock-shrink:0] [--dock-y:0px] [--dock:0] backdrop:bg-transparent"
     >
       <motion.div
         aria-hidden
@@ -88,39 +74,39 @@ const ProjectWindow: FC<ProjectWindowProps> = ({
           <ProjectImage project={project} sizes={CARD_SIZES} priority />
         </div>
         <div data-flight="content" className="relative h-full">
-          <div
-            inert={!scrolled}
-            className={`absolute inset-x-0 top-0 z-10 flex h-16 items-center justify-between gap-4 border-b border-foreground/12 bg-surface pr-17 pl-6 transition duration-300 md:h-22 md:pr-24 md:pl-12 ${
-              scrolled ? "" : "-translate-y-full opacity-0"
-            }`}
-          >
-            <p className="type-card truncate">{project.name}</p>
-            <Button href={START_A_PROJECT} className="max-md:hidden">
-              Start a project
-            </Button>
-          </div>
           <RoundButton
             icon="close"
             aria-label="Close project"
             data-arrive="still"
             onClick={onClose}
-            className={`absolute right-3 z-20 transition-[top] duration-300 md:right-6 ${
-              scrolled ? "top-2.5 md:top-4" : "top-3 md:top-6"
-            }`}
+            className="absolute top-3 right-3 z-20 translate-y-[calc(var(--dock)*-2px)] md:top-6 md:right-6 md:translate-y-[calc(var(--dock)*-8px)]"
           />
 
           <div
             ref={scroller}
-            className="flex h-full flex-col overflow-y-auto overscroll-contain"
+            className="flex h-full scroll-pt-22 flex-col overflow-y-auto overscroll-contain"
           >
             <Slideshow project={project} />
-            <div className="flex flex-col items-start gap-6 px-6 pt-10 md:flex-row md:items-center md:justify-between md:px-12 md:pt-14">
-              <h2 ref={title} data-flight="title" className="type-statement">
-                {project.name}
-              </h2>
-              <div data-arrive="right">
-                <Button href={START_A_PROJECT}>Start a project</Button>
+            {/* Shrinks into the bar at the top, so it never leaves the screen. */}
+            <div
+              ref={titleRow}
+              className="sticky z-10 flex shrink-0 items-center justify-between gap-6 bg-surface px-6 pt-10 md:px-12 md:pt-14"
+            >
+              <div className="origin-left translate-y-[calc(var(--dock)*var(--dock-y))] scale-[calc(1-var(--dock)*var(--dock-shrink))]">
+                <h2 data-flight="title" className="type-statement">
+                  {project.name}
+                </h2>
               </div>
+              {/* Moves left as it docks, to clear the close button. */}
+              <div className="origin-right translate-x-[calc(var(--dock)*-3rem)] translate-y-[calc(var(--dock)*var(--dock-y))] scale-[calc(1-var(--dock)*0.1)] max-md:hidden">
+                <div data-arrive="right">
+                  <Button href={START_A_PROJECT}>Start a project</Button>
+                </div>
+              </div>
+              <span
+                aria-hidden
+                className="absolute inset-x-0 bottom-0 h-px bg-foreground/12 opacity-[calc((var(--dock)-0.8)*5)]"
+              />
             </div>
             <div className="flex flex-col gap-8 px-6 pt-10 pb-14 md:flex-row md:justify-between md:px-12 md:pb-18">
               <p data-arrive="left" className="type-body max-w-150">{project.summary}</p>
@@ -145,11 +131,10 @@ const ProjectWindow: FC<ProjectWindowProps> = ({
             </div>
           </div>
 
+          {/* Phones have no room for the button in the bar, so it stays here. */}
           <div
-            inert={!scrolled}
-            className={`absolute inset-x-0 bottom-0 border-t border-foreground/12 bg-surface px-6 pt-3 pb-6 transition duration-300 md:hidden ${
-              scrolled ? "" : "translate-y-full"
-            }`}
+            data-arrive="still"
+            className="absolute inset-x-0 bottom-0 z-10 border-t border-foreground/12 bg-surface px-6 pt-3 pb-6 md:hidden"
           >
             <Button href={START_A_PROJECT} className="w-full">
               Start a project
