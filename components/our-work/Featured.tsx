@@ -1,6 +1,12 @@
 "use client";
 
-import { inView, motion, useScroll, useTransform } from "motion/react";
+import {
+  inView,
+  motion,
+  MotionValue,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import { FC, useEffect, useRef, useState } from "react";
 import LineByLine, { LineGroup, Lines } from "@/components/ui/LineByLine";
 import ProjectButton from "@/components/ui/ProjectButton";
@@ -17,6 +23,8 @@ interface PanelProps {
   line: string;
   focus: string;
   index: number;
+  /** How far the list has scrolled past the top of the screen, 0 to 1. */
+  progress: MotionValue<number>;
   /** The panels stay hidden until this is true. */
   ready: boolean;
 }
@@ -26,21 +34,19 @@ interface PanelProps {
  * on screen when the page opens rise into place. Then, as each is seen, its
  * name rises, its details arrive line by line and its photo uncovers.
  */
-const Panel: FC<PanelProps> = ({ slug, line, focus, index, ready }) => {
+const Panel: FC<PanelProps> = ({ slug, line, focus, index, progress, ready }) => {
   const project = getProject(slug);
   const { paper, ink } = project.colors ?? {
     paper: "var(--band)",
     ink: "var(--foreground)",
   };
-  const panel = useRef<HTMLLIElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: panel,
-    offset: ["start start", "end start"],
-  });
-  const scale = useTransform(scrollYProgress, [0, 1], [
-    1,
-    index === featured.length - 1 ? 1 : 0.92,
-  ]);
+  // Sinks back while the next panel covers it.
+  const isLast = index === featured.length - 1;
+  const scale = useTransform(
+    progress,
+    [index / featured.length, (index + 1) / featured.length],
+    [1, isLast ? 1 : 0.86],
+  );
 
   const card = useRef<HTMLDivElement>(null);
   const name = useRef<HTMLHeadingElement>(null);
@@ -106,11 +112,11 @@ const Panel: FC<PanelProps> = ({ slug, line, focus, index, ready }) => {
   return (
     // Overlaps the panel before it by the size of its rounded corners, so that
     // panel shows behind them.
-    <li ref={panel} className={index > 0 ? "-mt-6 md:-mt-8" : ""}>
+    <li className={index > 0 ? "-mt-6 md:-mt-8" : ""}>
       <div ref={card} className="opacity-0 motion-reduce:opacity-100">
         <motion.article
           style={{ scale, backgroundColor: paper, color: ink }}
-          className="flex origin-top flex-col overflow-hidden rounded-t-3xl md:h-[min(53.75rem,calc(100svh-2.5rem))] md:min-h-150 md:rounded-t-[2rem]"
+          className="motion-reduce:transform-none! flex origin-top flex-col overflow-hidden rounded-t-3xl md:h-[min(53.75rem,calc(100svh-2.5rem))] md:min-h-150 md:rounded-t-[2rem]"
         >
           <div className="flex flex-col items-start gap-5 p-6 md:gap-4 md:p-12">
             <div className="flex w-full flex-col-reverse items-start gap-5 md:flex-row md:justify-between">
@@ -189,14 +195,29 @@ const Panel: FC<PanelProps> = ({ slug, line, focus, index, ready }) => {
   );
 };
 
-const Featured: FC<{ ready: boolean }> = ({ ready }) => (
-  <section aria-label="Featured projects" className="px-6 md:px-8">
-    <ul className="mx-auto max-w-344 *:sticky *:top-3 md:*:top-5">
-      {featured.map((item, index) => (
-        <Panel key={item.slug} {...item} index={index} ready={ready} />
-      ))}
-    </ul>
-  </section>
-);
+const Featured: FC<{ ready: boolean }> = ({ ready }) => {
+  // Measured on the list because the panels themselves stick to the screen.
+  const list = useRef<HTMLUListElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: list,
+    offset: ["start start", "end start"],
+  });
+
+  return (
+    <section aria-label="Featured projects" className="px-6 md:px-8">
+      <ul ref={list} className="mx-auto max-w-344 *:sticky *:top-3 md:*:top-5">
+        {featured.map((item, index) => (
+          <Panel
+            key={item.slug}
+            {...item}
+            index={index}
+            progress={scrollYProgress}
+            ready={ready}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+};
 
 export default Featured;
