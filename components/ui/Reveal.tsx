@@ -5,7 +5,7 @@ import { FC, ReactNode, useEffect, useRef } from "react";
 import { slideIn } from "@/lib/slideIn";
 import { useCalmMotion } from "@/lib/useCalmMotion";
 
-const STARTS = { below: "0 48px", left: "-60px 0" };
+const STARTS = { below: "0 48px", left: "-60px 0", right: "60px 0" };
 
 interface RevealProps {
   children: ReactNode;

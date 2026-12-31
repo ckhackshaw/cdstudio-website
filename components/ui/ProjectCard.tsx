@@ -15,6 +15,8 @@ interface ProjectCardProps {
   media?: ReactNode;
   /** Fades the title in from the left as it is scrolled to. */
   revealTitle?: boolean;
+  /** Seconds the title waits, so a row of cards arrives in order. */
+  titleDelay?: number;
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
@@ -25,6 +27,7 @@ const ProjectCard: FC<ProjectCardProps> = ({
   large = false,
   media,
   revealTitle = false,
+  titleDelay = 0,
   onClick,
 }) => {
   const title = (
@@ -55,8 +58,10 @@ const ProjectCard: FC<ProjectCardProps> = ({
       <div className="mt-5">
         {revealTitle ? (
           <>
-            <Reveal from="left">{title}</Reveal>
-            <Reveal from="left" delay={0.15}>
+            <Reveal from="left" delay={titleDelay}>
+              {title}
+            </Reveal>
+            <Reveal from="left" delay={titleDelay + 0.15}>
               {work}
             </Reveal>
           </>

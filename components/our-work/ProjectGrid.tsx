@@ -47,6 +47,8 @@ const ProjectGrid = () => {
               <ProjectCard
                 project={project}
                 compact
+                revealTitle
+                titleDelay={(index % 3) * 0.1}
                 sizes="(width >= 71.5rem) 328px, (width >= 40rem) 45vw, 100vw"
                 onClick={(event) => openProject(event, project)}
               />

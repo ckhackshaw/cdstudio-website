@@ -22,9 +22,16 @@ export const Lines: FC<{ children: string }> = ({ children }) =>
     </span>
   ));
 
+interface LineGroupProps {
+  children: ReactNode;
+  className?: string;
+}
+
 /** A block of text, such as a column, that starts when it is scrolled to. */
-export const LineGroup: FC<{ children: ReactNode }> = ({ children }) => (
-  <div data-line-group>{children}</div>
+export const LineGroup: FC<LineGroupProps> = ({ children, className }) => (
+  <div data-line-group className={className}>
+    {children}
+  </div>
 );
 
 interface LineByLineProps {
@@ -32,6 +39,8 @@ interface LineByLineProps {
   className?: string;
   /** Set to false to hold everything back, such as until a title is lit. */
   ready?: boolean;
+  /** Seconds to wait before the first line. */
+  delay?: number;
 }
 
 /**
@@ -42,6 +51,7 @@ const LineByLine: FC<LineByLineProps> = ({
   children,
   className,
   ready = true,
+  delay = 0,
 }) => {
   const box = useRef<HTMLDivElement>(null);
   const calm = useCalmMotion();
@@ -56,7 +66,7 @@ const LineByLine: FC<LineByLineProps> = ({
       groups.map(([firstWord]) => firstWord),
       (firstWord) => {
         const now = performance.now() / 1000;
-        start = Math.max(now, start);
+        start = Math.max(now + delay, start);
 
         // Words with the same top edge are on the same line, however the
         // text wraps, so they move together.
@@ -79,7 +89,7 @@ const LineByLine: FC<LineByLineProps> = ({
       },
       { margin: "0px 0px -8% 0px" },
     );
-  }, [calm, ready]);
+  }, [calm, delay, ready]);
 
   return (
     <div ref={box} className={className}>
