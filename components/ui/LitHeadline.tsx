@@ -10,6 +10,8 @@ interface LitHeadlineProps {
   wipe: MotionValue<number>;
   as?: "h1" | "h2";
   className?: string;
+  /** Called once the light has reached every letter. */
+  onLit?: () => void;
 }
 
 /** How wide the soft edge of the light is, in percent of the headline. */
@@ -21,6 +23,7 @@ const LitHeadline: FC<LitHeadlineProps> = ({
   wipe,
   as: Tag = "h1",
   className = "",
+  onLit,
 }) => {
   const heading = useRef<HTMLHeadingElement>(null);
   const letters = useRef<{ element: HTMLElement; position: number }[]>([]);
@@ -44,10 +47,13 @@ const LitHeadline: FC<LitHeadlineProps> = ({
 
   useMotionValueEvent(wipe, "change", (value) => {
     if (!letters.current.length) measure();
+    let dimmest = 1;
     letters.current.forEach(({ element, position }) => {
       const lit = Math.min(1, Math.max(0, (value + EDGE - position) / EDGE));
+      dimmest = Math.min(dimmest, lit);
       element.style.setProperty("--lit", lit.toFixed(3));
     });
+    if (letters.current.length && dimmest === 1) onLit?.();
   });
 
   return (

@@ -13,13 +13,12 @@ const gallery = [
 
 const Gallery = () => (
   <section className="page-width py-28 md:py-40">
-    <ScrollHeadline text="More of our work" className="type-statement" />
-    <Reveal>
+    <ScrollHeadline text="More of our work" className="type-statement">
       <p className="type-body mt-4 max-w-75 md:mt-6 md:max-w-110">
         A few more of the brands we’ve helped connect with the people they want
         to reach.
       </p>
-    </Reveal>
+    </ScrollHeadline>
 
     {/* The right-hand column sits lower than the left on larger screens. */}
     <ul className="mt-12 grid gap-12 md:mt-20 md:grid-cols-2">
@@ -28,6 +27,7 @@ const Gallery = () => (
           <Reveal>
             <ProjectCard
               project={project}
+              revealTitle
               sizes="(width >= 71.5rem) 516px, (width >= 48rem) 45vw, 100vw"
             />
           </Reveal>
