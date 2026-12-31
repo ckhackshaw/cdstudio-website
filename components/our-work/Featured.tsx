@@ -104,11 +104,13 @@ const Panel: FC<PanelProps> = ({ slug, line, focus, index, ready }) => {
   }, [calm, open]);
 
   return (
-    <li ref={panel}>
+    // Overlaps the panel before it by the size of its rounded corners, so that
+    // panel shows behind them.
+    <li ref={panel} className={index > 0 ? "-mt-6 md:-mt-8" : ""}>
       <div ref={card} className="opacity-0 motion-reduce:opacity-100">
         <motion.article
           style={{ scale, backgroundColor: paper, color: ink }}
-          className="flex origin-top flex-col overflow-hidden rounded-3xl md:h-[min(53.75rem,calc(100svh-2.5rem))] md:min-h-150 md:rounded-[2rem]"
+          className="flex origin-top flex-col overflow-hidden rounded-t-3xl md:h-[min(53.75rem,calc(100svh-2.5rem))] md:min-h-150 md:rounded-t-[2rem]"
         >
           <div className="flex flex-col items-start gap-5 p-6 md:gap-4 md:p-12">
             <div className="flex w-full flex-col-reverse items-start gap-5 md:flex-row md:justify-between">
